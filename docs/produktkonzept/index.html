@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio Produktkonzept</title>
+<meta name="claude:search" content="Produktkonzept für Ratio, ein Fintech-SaaS zur Aktienanalyse für Privatanleger, im Stil einer Apple-Produktseite. Man probiert funktionierende Prototypen aus: Bewertungsmatrix aus Gewinn je Aktie und KGV, Bull-Base-Bear-Szenarien, Aktienvergleich, interaktive Lernmodule zu EPS, ROIC, WACC und DCF, personalisierter News-Feed und ein Investment-Rating. Dazu Zielgruppe, Design-Prinzipien, Technik, Datenquellen, Preismodell, Regulierung und Roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);--band:light-dark(#f5f5f7,#0d0d0e);
+--card:light-dark(#ffffff,#1c1c1e);--card2:light-dark(#f0f0f3,#2c2c2e);--card3:light-dark(#e6e6ea,#3a3a3c);
+--ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);
+--blue:light-dark(#0071e3,#2997ff);--green:light-dark(#1f8a3a,#30d158);--red:light-dark(#d70015,#ff453a);
+--orange:light-dark(#b25000,#ff9f0a);--b:light-dark(#e5621e,#e76624);
+--shadow:light-dark(0 2px 6px rgba(0,0,0,.04),0 0 0 transparent);
+--mock:light-dark(0 30px 80px -20px rgba(0,0,0,.25),0 30px 80px -20px rgba(0,0,0,.9))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;margin:0;letter-spacing:-.022em;line-height:1.05}
+h1{font-size:clamp(40px,6vw,56px);font-weight:700}
+h2{font-size:clamp(30px,4vw,44px);font-weight:700;max-width:22ch}
+h3{font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+h4{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:0}
+p{margin:0}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--band)}
+.wrap{max-width:1200px;margin:0 auto}
+.lead{font-size:clamp(19px,2vw,22px);line-height:1.45;color:var(--ink2);max-width:62ch;margin-top:16px}
+.lead b{color:var(--ink);font-weight:600}
+.muted{color:var(--ink2)}
+.small{font-size:14px;color:var(--ink2)}
+.head{margin-bottom:clamp(28px,4vw,48px)}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,2.4vw,28px);box-shadow:var(--shadow)}
+.alt .card{box-shadow:none}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:clamp(30px,3.4vw,40px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.label{font-size:14px;color:var(--ink2);margin-bottom:4px}
+.scroll{overflow-x:auto}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+nav.top .in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);height:52px}
+nav.top .brand{font-weight:600;font-size:19px;letter-spacing:-.02em;flex:none;display:flex;align-items:center;gap:8px;color:var(--ink)}
+nav.top .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{flex:none;font-size:14px;color:var(--ink2);padding:8px 10px;border-radius:8px}
+nav.top .links a:hover{color:var(--ink);text-decoration:none}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center}
+.logo i{display:block;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--bg);border-right-color:transparent;transform:rotate(-45deg)}
+/* controls */
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--card2);padding:3px;border-radius:12px}
+.seg button,.chip{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:38px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border-radius:999px;min-height:40px;padding:0 16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,50%) 100% no-repeat,var(--card3)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--card3)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;box-shadow:0 1px 4px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ctl{margin-top:6px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ctl .row b{font-variant-numeric:tabular-nums;font-weight:600}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:-6px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+/* hero */
+.hero{text-align:center;padding-bottom:0;overflow:hidden}
+.hero .lead{margin-inline:auto}
+.hero h1{margin-top:10px}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--ink2);background:var(--card2);border-radius:999px;padding:6px 14px}
+.mock{margin:clamp(32px,5vw,56px) auto 0;max-width:1100px;text-align:left;background:var(--card);border-radius:18px 18px 0 0;box-shadow:var(--mock);border:1px solid var(--line);border-bottom:0;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--card2)}
+.bar i{width:12px;height:12px;border-radius:50%;background:var(--card3)}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin:0 auto;font-size:13px;color:var(--ink2);background:var(--card);padding:3px 40px;border-radius:7px}
+.app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:440px}
+.side{border-right:1px solid var(--line);padding:16px 10px;font-size:14px;background:color-mix(in srgb,var(--card2) 40%,var(--card))}
+.side h5{margin:14px 10px 6px;font-size:12px;color:var(--ink2);font-weight:600}
+.side div{padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;gap:8px}
+.side div.on{background:var(--card3);font-weight:600}
+.side small{color:var(--ink2);font-size:12px}
+.main{padding:20px clamp(14px,2.4vw,28px)}
+.tick{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.tick h3{font-size:26px;letter-spacing:-.02em}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:14px 0 16px;font-size:14px;overflow-x:auto;scrollbar-width:none}
+.tabs span{padding:8px 0;color:var(--ink2);flex:none}
+.tabs span.on{color:var(--ink);border-bottom:2px solid var(--ink);font-weight:600}
+.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.k{background:var(--card2);border-radius:14px;padding:12px 14px}
+.k .v{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.duo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.ai{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--blue) 10%,var(--card));border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
+.ai .dot{flex:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--blue),color-mix(in srgb,var(--blue) 50%,var(--green)))}
+.cat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cat:last-child{border:0}
+.cat small{color:var(--ink2);flex:none}
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.sum .card h4{margin-bottom:6px}
+.sum .card p{color:var(--ink2);font-size:16px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 40px}
+.map div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.map div span:last-child{color:var(--ink2);text-align:right}
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.loop .card{position:relative}
+.loop .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:15px;margin-bottom:12px}
+.loop p{font-size:15px;color:var(--ink2);margin-top:6px}
+@media(max-width:900px){.loop{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}}
+/* questions */
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-top:20px}
+.formula{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;background:var(--card2);border-radius:12px;padding:12px 14px;margin:14px 0;overflow-x:auto}
+.wf{display:grid;gap:8px}
+.wf .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.wf .t{position:relative;height:26px}
+.wf .t i{position:absolute;top:0;bottom:0;border-radius:6px}
+.wf .r.tot{font-weight:600}
+.wf .r span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.hb{display:grid;gap:12px}
+.hb .r{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.hb .t{height:28px;background:var(--card2);border-radius:7px;position:relative;overflow:hidden}
+.hb .t i{position:absolute;inset:0 auto 0 0;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-style:normal;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:width .35s ease}
+.hb .t .out{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:14px;font-weight:600;padding-left:8px;color:var(--ink)}
+.wline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.mx{width:100%;border-collapse:separate;border-spacing:3px;font-size:14px;font-variant-numeric:tabular-nums}
+.mx th{font-weight:500;color:var(--ink2);font-size:13px;padding:6px 4px;text-align:center}
+.mx th:first-child{text-align:left}
+.mx td{text-align:center;padding:0;border-radius:8px}
+.mx td button{all:unset;display:block;width:100%;padding:10px 2px;border-radius:8px;cursor:pointer;box-sizing:border-box}
+.mx td button:focus-visible{outline:3px solid var(--blue)}
+.mx td.sel button{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.chart svg{display:block;width:100%;overflow:visible}
+.scn{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.scn th{font-weight:500;color:var(--ink2);text-align:left;font-size:14px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.scn td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.scn tr:last-child td{border:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+/* compare */
+.cmp-head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:12px}
+.co{display:flex;gap:10px;align-items:center}
+.co i{width:12px;height:12px;border-radius:3px}
+.co b{font-weight:600}.co small{color:var(--ink2);font-size:14px}
+.crow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 16px;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+.crow:hover{background:var(--card2)}
+.crow .nm{font-size:15px;font-weight:500;align-self:center}
+.crow .nm small{display:block;color:var(--ink2);font-weight:400;font-size:13px}
+.crow .bars{display:grid;gap:5px}
+.crow .bl{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.crow .bl div{height:12px;border-radius:0 4px 4px 0;background:var(--card2)}
+.crow .bl div i{display:block;height:100%;border-radius:0 4px 4px 0}
+.crow .bl span.win{font-weight:700}
+.crow .ex{grid-column:1/-1;font-size:15px;color:var(--ink2);display:none;padding-top:6px}
+.crow[aria-expanded=true] .ex{display:block}
+@media(max-width:600px){.crow{grid-template-columns:1fr}}
+/* lessons */
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:24px}
+.path span{background:var(--card);border-radius:999px;padding:8px 14px;font-size:15px}
+.path em{font-style:normal;color:var(--ink2)}
+.lesson .big{margin-top:4px}
+.lesson .note{margin-top:12px;font-size:15px;color:var(--ink2)}
+.cols{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:18px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cols div i{display:block;width:100%;max-width:64px;border-radius:6px 6px 2px 2px;background:var(--blue);transition:height .3s ease}
+.cols div b{color:var(--ink);font-weight:600;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+/* news */
+.news{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.item{padding:18px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .meta{font-size:13px;color:var(--ink2);display:flex;gap:8px;flex-wrap:wrap}
+.item h4{margin:6px 0}
+.item p{font-size:15px;color:var(--ink2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:13px;background:var(--card2);border-radius:6px;padding:3px 8px}
+.imp{font-size:13px;font-weight:600;border-radius:6px;padding:3px 8px;display:inline-flex;gap:5px;align-items:center}
+.imp.pos{background:color-mix(in srgb,var(--green) 14%,transparent)}
+.imp.neg{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.imp.neu{background:var(--card2);color:var(--ink2)}
+.why{margin-top:10px;font-size:14px;border-left:2px solid var(--blue);padding-left:10px}
+.share{display:grid;gap:12px}
+.share .r{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 10px;font-size:15px}
+.share .r div{grid-column:1/-1;height:8px;border-radius:4px;background:var(--card2)}
+.share .r div i{display:block;height:100%;border-radius:4px;background:var(--ink2)}
+.share .r span:nth-child(2){text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.tl{display:grid;gap:0}
+.tl div{display:grid;grid-template-columns:16px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tl div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:7px;margin-left:3px}
+.tl div::after{content:"";position:absolute;left:7px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl div:last-child::after{display:none}
+.tl small{display:block;color:var(--ink2);font-size:13px}
+/* rating */
+.rt{display:grid;gap:14px}
+.rt .r{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:0 10px;align-items:center;font-size:15px}
+.rt .r span:nth-child(2){text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rt input{grid-column:1/-1;height:28px}
+.rt input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(var(--c),var(--c)) 0/var(--p) 100% no-repeat,var(--card2)}
+.rt input::-moz-range-progress{height:8px;background:var(--c)}
+.rt input::-moz-range-track{height:8px}
+.rt input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-6px}
+.chk{width:100%;border-collapse:collapse;font-size:15px}
+.chk th{text-align:left;font-weight:500;color:var(--ink2);font-size:14px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.chk td{padding:11px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.chk tr:last-child td{border:0}
+.st{font-size:13px;font-weight:600;color:var(--ink2);background:var(--card2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.thesis{font-size:19px;line-height:1.45;letter-spacing:-.01em}
+/* principles */
+.pr h4{margin-bottom:6px}
+.pr p{font-size:16px;color:var(--ink2)}
+.disc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.disc span{font-size:14px;border-radius:10px;padding:8px 12px;background:var(--card2)}
+.disc span:nth-child(1){background:var(--ink);color:var(--bg)}
+.disc em{font-style:normal;color:var(--ink2)}
+/* ia */
+.ia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.ia .card h4{margin-bottom:10px}
+.ia ul{margin:0;padding:0;list-style:none;font-size:15px;color:var(--ink2)}
+.ia li{padding:6px 0;border-top:1px solid var(--line)}
+/* tech */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
+.flow .card{position:relative}
+.flow .card:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);color:var(--ink2);font-size:18px;z-index:1}
+.flow p{font-size:14px;color:var(--ink2);margin-top:6px}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.flow .card:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-6px;transform:translate(50%,50%)}}
+.stack2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 40px;margin-top:28px}
+.stack2 div{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.stack2 div b{display:block;font-weight:600;margin-bottom:2px}
+.stack2 div span{color:var(--ink2);font-size:15px}
+/* pricing */
+.price .card{display:flex;flex-direction:column}
+.price .card.hi{outline:2px solid var(--blue)}
+.price .amt{font-size:36px;font-weight:600;letter-spacing:-.02em;margin:8px 0 2px}
+.price ul{margin:16px 0 0;padding:0;list-style:none;font-size:15px}
+.price li{padding:7px 0;border-top:1px solid var(--line)}
+.price li::before{content:"✓";color:var(--green);margin-right:8px;font-weight:700}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.road{grid-template-columns:1fr}}
+.road .when{font-size:14px;color:var(--blue);font-weight:600}
+.road ul{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--ink2)}
+.road li{margin:5px 0}
+.prog{height:6px;border-radius:3px;background:var(--card2);margin:12px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue)}
+.risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.risk .card p{font-size:15px;color:var(--ink2);margin-top:6px}
+.risk .card p b{color:var(--ink);font-weight:600}
+/* positioning */
+.pos-map{position:relative;aspect-ratio:1.5/1;background:var(--card);border-radius:22px;overflow:hidden}
+.pos-map .ax{position:absolute;background:var(--line)}
+.pos-map .dot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;text-align:center;white-space:nowrap}
+.pos-map .dot i{width:14px;height:14px;border-radius:50%;background:var(--ink2)}
+.pos-map .dot.me i{width:22px;height:22px;background:var(--blue);box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 20%,transparent)}
+.pos-map .dot.me{font-weight:700}
+.pos-map .al{position:absolute;font-size:13px;color:var(--ink2)}
+footer{padding:32px max(5vw,16px);font-size:13px;color:var(--ink2);text-align:center;border-top:1px solid var(--line)}
+@media(max-width:900px){.qwrap,.lab,.news{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{display:none}.duo{grid-template-columns:1fr}.k .v{font-size:20px}}
+@media(max-width:460px){.k3{grid-template-columns:1fr 1fr}.k3 .k:last-child{grid-column:1/-1}.wf .r{grid-template-columns:7.5em minmax(0,1fr) 4em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="top"><div class="in">
+  <a class="brand" href="#top"><span class="logo"><i></i></span>Ratio</a>
+  <div class="links">
+    <a href="#konzept">Konzept</a><a href="#analyse">Analyse</a><a href="#bewerten">Bewerten</a><a href="#vergleich">Vergleich</a><a href="#lernen">Lernen</a><a href="#news">News</a><a href="#these">These</a><a href="#design">Design</a><a href="#technik">Technik</a><a href="#modell">Preise</a><a href="#roadmap">Roadmap</a>
+  </div>
+</div></nav>
+
+<!-- HERO -->
+<header class="band hero" id="top">
+  <div class="wrap">
+    <span class="pill">Produktkonzept · Arbeitstitel · Stand 16. Dezember 2026</span>
+    <h1>Ratio</h1>
+    <p class="lead">Ein Research-Werkzeug für Privatanleger: <b>Aktien analysieren, vergleichen und die Finanzen dahinter wirklich verstehen</b>, mit Live-Daten, interaktiven Modellen und News, die zu deiner Watchlist passen.</p>
+  </div>
+  <div class="mock" aria-label="Mock-up der Unternehmensseite">
+    <div class="bar"><i></i><i></i><i></i><span>ratio.app/alphabet</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="on">Heute</div><div>Entdecken</div><div>Vergleich</div><div>Lernen</div>
+        <h5>Watchlist</h5>
+        <div class="on">Alphabet <small>GOOGL</small></div><div>Microsoft <small>MSFT</small></div><div>Amazon <small>AMZN</small></div><div>Nvidia <small>NVDA</small></div>
+        <h5>Sektoren</h5>
+        <div>Cloud &amp; KI</div><div>Halbleiter</div>
+      </aside>
+      <div class="main">
+        <div class="tick"><h3>Alphabet</h3><span class="muted">GOOGL · Kommunikationsdienste</span><span style="margin-left:auto;font-size:22px;font-weight:600" class="num">282,50 $</span></div>
+        <div class="tabs"><span>Überblick</span><span>Finanzen</span><span class="on">Bewertung</span><span>News</span><span>These</span></div>
+        <div class="k3">
+          <div class="k"><div class="label">Fair Value (EPS × KGV)</div><div class="v num">356,50 $</div><div class="pos small" style="color:var(--green)">+26,2 % Potenzial</div></div>
+          <div class="k"><div class="label">Gewichtetes Kursziel</div><div class="v num">362,00 $</div><div class="small" style="color:var(--green)">+28,1 % in 12 Monaten</div></div>
+          <div class="k"><div class="label">Mein Rating</div><div class="v num">8/10</div><div class="small">Cashflow-Qualität 4/10</div></div>
+        </div>
+        <div class="duo">
+          <div class="k chart"><div class="label">12-Monats-Szenarien</div><svg id="heroChart" height="170" role="img" aria-label="Szenariopfade Bull, Base, Bear"></svg></div>
+          <div class="k"><div class="label">Nächste Katalysatoren</div>
+            <div class="cat"><span>Q4 Earnings</span><small>Anfang Feb. 2027</small></div>
+            <div class="cat"><span>Gemini- &amp; DeepMind-Releases</span><small>bis Q1 2027</small></div>
+            <div class="cat"><span>TPU-Monetarisierung</span><small>GJ 2027</small></div>
+          </div>
+        </div>
+        <div class="ai"><span class="dot"></span><div><b>Frag Ratio:</b> „Warum nur 4/10 bei der Cashflow-Qualität?“ <span class="muted">→ Ratio zeigt operativen Cashflow gegen CapEx der letzten acht Quartale, die FCF-Marge im Peer-Vergleich und verlinkt die Quelle im Quartalsbericht.</span></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+<p class="small" style="text-align:center;padding:12px 16px 0">Zahlen im Mock-up stammen aus deiner Alphabet-Recherche und dienen nur der Illustration.</p>
+
+<!-- KONZEPT -->
+<section class="band" id="konzept">
+  <div class="wrap">
+    <div class="head">
+      <h2>Drei Dinge, die heute getrennt sind, in einem Produkt.</h2>
+      <p class="lead">Live-Daten zu Aktien, <b>eigene interaktive Bewertungsmodelle</b> und Erklärungen, die beim Analysieren mitlaufen. Daraus entsteht ein Werkzeug, mit dem du eine Aktie nicht nur ansiehst, sondern einordnest.</p>
+    </div>
+    <div class="sum">
+      <div class="card"><h4>Für wen</h4><p>Privatanleger, die selbst analysieren wollen: mehr als eine Broker-App, weniger als ein Profi-Terminal. Fortgeschrittene Einsteiger bis ambitionierte Hobby-Analysten.</p></div>
+      <div class="card"><h4>Problem</h4><p>Kennzahlen sind überall, Zusammenhänge nirgends. Terminals überfordern, Broker-Apps bleiben an der Oberfläche, KI-Chats erklären gut, kennen aber weder Live-Daten noch deine Watchlist.</p></div>
+      <div class="card"><h4>Lösung</h4><p>Jede Aktie beantwortet fünf Fragen, jede Zahl ist antippbar und erklärt sich selbst, jedes Modell hat Regler statt starrer Tabellen. Deine These und deine News bleiben gespeichert.</p></div>
+      <div class="card"><h4>Geschäftsmodell</h4><p>Freemium-SaaS: kostenlos zum Lernen und Beobachten, Plus für Modelle, Vergleiche und persönliche Alerts, Pro für Tiefenanalyse.</p></div>
+    </div>
+
+    <h3 style="margin:56px 0 8px">Deine Ideen, übersetzt in Produktfunktionen</h3>
+    <p class="muted" style="margin-bottom:12px">Jeder deiner Screenshots wird zu einem festen Baustein der App, der mit echten Daten befüllt wird.</p>
+    <div class="map">
+      <div><span>Bewertungsmatrix EPS × KGV</span><span>Bewertungslabor</span></div>
+      <div><span>12-Monats-Szenarien</span><span>Szenario-Planer</span></div>
+      <div><span>Investment-Rating</span><span>Mein Rating &amp; These</span></div>
+      <div><span>Katalysatoren &amp; Earnings-KPIs</span><span>Katalysator-Kalender, Earnings-Checkliste</span></div>
+      <div><span>Reinvestment-Simulator</span><span>Lernmodul Compounding</span></div>
+      <div><span>Cloud-Marktanteile</span><span>Sektor-Radar</span></div>
+      <div><span>Distributions-Diagramm</span><span>KI-Erklärkarten</span></div>
+      <div><span>Kennzahlen-Erklärungen (EPS bis DCF)</span><span>Lernpfad, kontextuelle Erklärungen</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOOP + POSITIONING -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Eine Analyse folgt immer demselben Weg.</h2>
+      <p class="lead">Die App ist um diesen Ablauf gebaut. Er endet nicht beim Kauf: Earnings und News holen dich regelmäßig zurück zu deiner These.</p>
+    </div>
+    <div class="loop">
+      <div class="card"><div class="n">1</div><h4>Finden</h4><p>Sektor-Radar, News, Screener oder eine Idee aus dem Lernpfad.</p></div>
+      <div class="card"><div class="n">2</div><h4>Verstehen</h4><p>Die fünf Fragen: Profitabilität, Preis, Cash, Kapitaleffizienz, Wert.</p></div>
+      <div class="card"><div class="n">3</div><h4>Bewerten</h4><p>Fair Value, Matrix und Szenarien mit eigenen Annahmen durchspielen.</p></div>
+      <div class="card"><div class="n">4</div><h4>Vergleichen</h4><p>Bis zu vier Aktien nebeneinander, mit Einordnung, wer wo vorn liegt.</p></div>
+      <div class="card"><div class="n">5</div><h4>Festhalten</h4><p>These, Rating und KPIs speichern. Alerts melden, wenn sich etwas ändert.</p></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:56px;align-items:center">
+      <div>
+        <h3>Wo Ratio im Markt steht</h3>
+        <p class="muted" style="margin-top:10px">Die Lücke liegt oben rechts: Analysetiefe eines Datentools, Verständlichkeit einer Lern-App.</p>
+        <div class="map" style="grid-template-columns:1fr;margin-top:18px">
+          <div><span>Profi-Terminals &amp; Datentools</span><span>z. B. Koyfin, TIKR</span></div>
+          <div><span>Broker-Apps</span><span>z. B. Trade Republic, Scalable</span></div>
+          <div><span>Visuelle Analyse-Apps</span><span>z. B. Simply Wall St</span></div>
+          <div><span>KI-Chats</span><span>z. B. ChatGPT, Claude</span></div>
+        </div>
+      </div>
+      <div class="pos-map" role="img" aria-label="Positionierung: Analysetiefe gegen Verständlichkeit">
+        <div class="ax" style="left:8%;right:6%;bottom:12%;height:1px"></div>
+        <div class="ax" style="left:8%;top:6%;bottom:12%;width:1px"></div>
+        <span class="al" style="right:6%;bottom:4%">Verständlichkeit →</span>
+        <span class="al" style="left:10%;top:4%">↑ Analysetiefe</span>
+        <div class="dot" style="left:26%;top:22%"><i></i>Terminals</div>
+        <div class="dot" style="left:72%;top:76%"><i></i>Broker-Apps</div>
+        <div class="dot" style="left:56%;top:52%"><i></i>Visuelle Apps</div>
+        <div class="dot" style="left:78%;top:46%"><i></i>KI-Chats</div>
+        <div class="dot me" style="left:76%;top:20%"><i></i>Ratio</div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px;text-align:right">Subjektive Einordnung der Kategorien, keine Marktdaten.</p>
+  </div>
+</section>
+
+<!-- ANALYSE: 5 FRAGEN -->
+<section class="band" id="analyse">
+  <div class="wrap">
+    <div class="head">
+      <h2>Jede Aktie beantwortet fünf Fragen.</h2>
+      <p class="lead">Statt 60 Kennzahlen in einer Tabelle ordnet Ratio alles den Fragen zu, die ein Investor wirklich stellt. Jede Frage hat eine Antwort in einem Satz, eine Grafik und, wenn du willst, die Formel.</p>
+    </div>
+    <div class="seg" id="qSeg" role="group" aria-label="Fragen"></div>
+    <div class="qwrap">
+      <div class="card" id="qText"></div>
+      <div class="card" id="qViz"></div>
+    </div>
+    <p class="small" style="margin-top:12px">Beispielunternehmen und Werte aus deinen Lernnotizen. Im Produkt stehen hier die Zahlen der gewählten Aktie.</p>
+  </div>
+</section>
+
+<!-- BEWERTEN -->
+<section class="band alt" id="bewerten">
+  <div class="wrap">
+    <div class="head">
+      <h2>Das Bewertungslabor: deine Annahmen, sofort sichtbar.</h2>
+      <p class="lead">Zwei Regler, eine Matrix. Tippe auf eine Zelle, um die Annahme zu übernehmen. Farben zeigen, ob der Wert über oder unter dem aktuellen Kurs von <b>282,50 $</b> liegt.</p>
+    </div>
+    <div class="lab">
+      <div class="card">
+        <div class="ctl"><div class="row"><span>Erwarteter Jahresgewinn je Aktie</span><b id="epsV"></b></div>
+          <input type="range" id="eps" min="10" max="22" step="0.5" value="15.5" aria-label="Gewinn je Aktie">
+          <div class="ticks"><span>10 $</span><span>16 $</span><span>22 $</span></div></div>
+        <div class="ctl" style="margin-top:12px"><div class="row"><span>Erwartetes KGV</span><b id="kgvV"></b></div>
+          <input type="range" id="kgv" min="12" max="34" step="1" value="23" aria-label="KGV">
+          <div class="ticks"><span>12×</span><span>23×</span><span>34×</span></div></div>
+        <hr>
+        <div class="two">
+          <div><div class="label">Fair Value</div><div class="big num" id="fv"></div></div>
+          <div><div class="label">Kurspotenzial</div><div class="big num" id="up"></div></div>
+        </div>
+        <p class="note small" style="margin-top:14px" id="fvNote"></p>
+      </div>
+      <div class="card">
+        <div class="label" style="margin-bottom:8px">Bewertungsmatrix in US-Dollar</div>
+        <div class="scroll"><table class="mx" id="mx"></table></div>
+        <div class="leg"><span><i style="background:color-mix(in srgb,var(--red) 40%,var(--card))"></i>unter Kurs</span><span><i style="background:var(--card2)"></i>nahe Kurs (±5 %)</span><span><i style="background:color-mix(in srgb,var(--green) 40%,var(--card))"></i>über Kurs</span></div>
+      </div>
+    </div>
+
+    <div class="lab" style="margin-top:16px">
+      <div class="card">
+        <h3>Szenario-Planer</h3>
+        <p class="muted" style="margin-top:6px;font-size:15px">Verschiebe die Wahrscheinlichkeiten. Base bekommt automatisch den Rest.</p>
+        <div class="ctl" style="margin-top:12px"><div class="row"><span><i class="sw" style="background:var(--green)"></i>Bull</span><b id="pBullV"></b></div><input type="range" id="pBull" min="0" max="60" step="5" value="25" aria-label="Wahrscheinlichkeit Bull"></div>
+        <div class="ctl"><div class="row"><span><i class="sw" style="background:var(--red)"></i>Bear</span><b id="pBearV"></b></div><input type="range" id="pBear" min="0" max="60" step="5" value="20" aria-label="Wahrscheinlichkeit Bear"></div>
+        <hr>
+        <div class="label">Wahrscheinlichkeitsgewichtetes 12-Monats-Kursziel</div>
+        <div class="big num" id="wt"></div><div class="num" id="wtR" style="font-weight:600;margin-top:2px"></div>
+        <div class="scroll" style="margin-top:18px"><table class="scn" id="scn"></table></div>
+        <p class="small" style="margin-top:10px">Rendite auf Basis des jeweiligen Szenariomittelpunkts.</p>
+      </div>
+      <div class="card chart">
+        <div class="label">Alphabet, 12-Monats-Szenarien</div>
+        <svg id="scnChart" height="320" role="img" aria-label="Szenariopfade mit Kursbereichen"></svg>
+        <p class="small" style="margin-top:6px">Schematische Szenariopfade, keine Vorhersage des tatsächlichen Kursverlaufs. Die Linienstärke folgt der Wahrscheinlichkeit.</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">Annahmen und Szenarien aus deiner Alphabet-Recherche. Im Produkt sind EPS-Konsens und historische KGV-Spannen als Orientierung hinterlegt.</p>
+  </div>
+</section>
+
+<!-- VERGLEICH -->
+<section class="band" id="vergleich">
+  <div class="wrap">
+    <div class="head">
+      <h2>Vergleichen heißt: sehen, wer wo vorn liegt.</h2>
+      <p class="lead">Zwei bis vier Aktien nebeneinander, gruppiert nach den fünf Fragen. Die bessere Ausprägung ist fett, ein Satz fasst zusammen. Tippe auf eine Zeile für die Erklärung.</p>
+    </div>
+    <div class="card">
+      <div class="cmp-head">
+        <div class="co"><i style="background:var(--blue)"></i><div><b>Helio Software</b> <small>kapitalleicht, wachstumsstark</small></div></div>
+        <div class="co"><i style="background:var(--b)"></i><div><b>Brückner Industrie</b> <small>kapitalintensiv, reif</small></div></div>
+        <div class="seg" id="cSeg" role="group" aria-label="Kennzahlengruppe" style="margin-left:auto"></div>
+      </div>
+      <div class="ai" style="margin:0 0 8px" id="cSum"></div>
+      <div id="cRows"></div>
+    </div>
+    <p class="small" style="margin-top:12px">Fiktive Beispielunternehmen.</p>
+  </div>
+</section>
+
+<!-- LERNEN -->
+<section class="band alt" id="lernen">
+  <div class="wrap">
+    <div class="head">
+      <h2>Lernen, während du analysierst.</h2>
+      <p class="lead">Jede Kennzahl in der App hat ein Info-Symbol. Es öffnet die passende Lektion, <b>mit den Zahlen der Aktie, die du gerade ansiehst</b>. Dazu ein Lernpfad, der die Zusammenhänge in der richtigen Reihenfolge aufbaut.</p>
+    </div>
+    <div class="path"><span>Umsatz</span><em>→</em><span>EBITDA / EBIT</span><em>→</em><span>Nettogewinn / EPS</span><em>→</em><span>Free Cashflow</span><em>→</em><span>ROIC vs. WACC</span><em>→</em><span>DCF / KGV / EV/EBITDA</span></div>
+    <div class="grid g2">
+      <div class="card lesson">
+        <h3>Aktienrückkäufe und EPS</h3>
+        <p class="muted" style="font-size:15px;margin-top:4px">Konstanter Gewinn von 1 Mrd. €. Weniger Aktien, mehr Gewinn je Aktie.</p>
+        <div class="ctl" style="margin-top:10px"><div class="row"><span>Ausstehende Aktien</span><b id="shV"></b></div><input type="range" id="sh" min="50" max="100" step="1" value="65" aria-label="Ausstehende Aktien"></div>
+        <div class="two"><div><div class="label">Gewinn je Aktie</div><div class="big num" id="shE"></div></div><div><div class="label">EPS-Wachstum</div><div class="big num" id="shG"></div></div></div>
+        <p class="note">Unterscheide immer: wächst das Geschäft, oder nur der Anteil je Aktie?</p>
+      </div>
+      <div class="card lesson">
+        <h3>ROIC gegen WACC</h3>
+        <p class="muted" style="font-size:15px;margin-top:4px">Schafft das Unternehmen mehr Rendite, als sein Kapital kostet?</p>
+        <div class="ctl" style="margin-top:10px"><div class="row"><span>ROIC, Kapitalrendite</span><b id="roV"></b></div><input type="range" id="ro" min="0" max="30" step="0.5" value="10" aria-label="ROIC"></div>
+        <div class="ctl"><div class="row"><span>WACC, Kapitalkosten</span><b id="waV"></b></div><input type="range" id="wa" min="4" max="14" step="0.5" value="8" aria-label="WACC"></div>
+        <div class="two"><div><div class="label">Spread</div><div class="big num" id="spr"></div></div><div><div class="label">Mehrwert auf 100 Mio. € Kapital</div><div class="big num" id="eva"></div></div></div>
+        <p class="note" id="evaN"></p>
+      </div>
+      <div class="card lesson">
+        <h3>Zeitwert des Geldes</h3>
+        <p class="muted" style="font-size:15px;margin-top:4px">Heutiger Wert einer Zahlung von 100 € in der Zukunft. Die Grundlage jedes DCF.</p>
+        <div class="ctl" style="margin-top:10px"><div class="row"><span>Diskontierungszins</span><b id="drV"></b></div><input type="range" id="dr" min="0" max="20" step="0.5" value="10" aria-label="Diskontierungszins"></div>
+        <div class="cols" id="pvC"></div>
+      </div>
+      <div class="card lesson">
+        <h3>Reinvestition und Compounding</h3>
+        <p class="muted" style="font-size:15px;margin-top:4px">Hypothetisches Unternehmen mit 100 Mrd. $ Jahresgewinn nach operativen Steuern.</p>
+        <div class="ctl" style="margin-top:10px"><div class="row"><span>Reinvestitionsquote</span><b id="rqV"></b></div><input type="range" id="rq" min="0" max="100" step="5" value="70" aria-label="Reinvestitionsquote"></div>
+        <div class="ctl"><div class="row"><span>Rendite auf zusätzliches Kapital</span><b id="rrV"></b></div><input type="range" id="rr" min="0" max="50" step="1" value="26" aria-label="Rendite auf zusätzliches Kapital"></div>
+        <div class="two"><div><div class="label">Gewinnwachstum p. a.</div><div class="big num" id="cg"></div></div><div><div class="label">Gewinn nach 5 Jahren</div><div class="big num pos" id="c5"></div></div></div>
+        <div class="cols" id="cpC" style="height:140px"></div>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card pr"><h4>Lernkarten mit Wiederholung</h4><p>Kurze Fragen nach jeder Lektion, wiederholt in wachsenden Abständen, bis das Konzept sitzt.</p></div>
+      <div class="card pr"><h4>Einsteiger- und Profi-Modus</h4><p>Ein Schalter ändert die Sprache: Alltagsbeispiele für den Einstieg, Formeln und Sonderfälle für Fortgeschrittene.</p></div>
+      <div class="card pr"><h4>Fallstudien aus echten Zahlen</h4><p>Warum ein günstiges KGV täuschen kann: Lektionen nutzen echte Bilanzen statt erfundener Beispiele.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="head">
+      <h2>News, die zu deiner Watchlist passen, und was sie bedeuten.</h2>
+      <p class="lead">Jede Meldung wird einmal zentral eingeordnet: welche Unternehmen und Sektoren sie betrifft, welche Kennzahl, und ob sie zu deiner gespeicherten These passt oder ihr widerspricht.</p>
+    </div>
+    <div class="chips" id="nChips" role="group" aria-label="News filtern"></div>
+    <div class="news">
+      <div class="card" id="nList" style="padding-block:6px"></div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h3>Sektor-Radar: Cloud</h3>
+          <p class="small" style="margin:4px 0 16px">Globaler Cloud-Infrastrukturmarkt, Marktanteil nach Umsatz, Q3 2026</p>
+          <div class="share" id="share"></div>
+          <p class="small" style="margin-top:14px">Quelle laut deiner Recherche: Synergy Research Group, CRN.</p>
+        </div>
+        <div class="card">
+          <h3>Katalysator-Kalender</h3>
+          <div class="tl" style="margin-top:16px">
+            <div><span>Gemini- und DeepMind-Releases<small>Dezember 2026 / Q1 2027</small></span></div>
+            <div><span>Gemini Enterprise und Consumer Agents<small>kommende Wochen und Monate</small></span></div>
+            <div><span>Q4 Earnings Alphabet<small>voraussichtlich Anfang Februar 2027</small></span></div>
+            <div><span>TPU-Monetarisierung<small>Geschäftsjahr 2027</small></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">Beispielmeldungen, frei formuliert. Im Produkt kommen sie live von News-Anbietern und werden automatisch Unternehmen und Sektoren zugeordnet.</p>
+  </div>
+</section>
+
+<!-- THESE -->
+<section class="band alt" id="these">
+  <div class="wrap">
+    <div class="head">
+      <h2>Deine These bleibt gespeichert und wird überprüft.</h2>
+      <p class="lead">Das ist der Teil, den kein Chat leisten kann: Ratio merkt sich, warum du eine Aktie hältst, und meldet nach jedem Quartal, ob die Zahlen deine Annahmen stützen.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="label">Meine These, Alphabet</div>
+        <p class="thesis">Alphabet monetarisiert KI über bestehende Distribution in Search, YouTube, Android und Workspace. Wachstum kommt aus Cloud und TPU, die Bewertung ist dafür noch moderat.</p>
+        <hr>
+        <h4 style="margin-bottom:6px">Earnings-Checkliste Q4</h4>
+        <div class="scroll"><table class="chk">
+          <thead><tr><th>KPI</th><th>Positives Signal</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Gesamtumsatz Q4</td><td>Über ca. 130 Mrd. $</td><td><span class="st">offen</span></td></tr>
+            <tr><td>Google Cloud</td><td>Weiterhin außergewöhnlich hohes Wachstum</td><td><span class="st">offen</span></td></tr>
+            <tr><td>Search-Umsatzwachstum</td><td>Wiederbeschleunigung auf über 12 %</td><td><span class="st">offen</span></td></tr>
+          </tbody>
+        </table></div>
+        <p class="small" style="margin-top:10px">Nach den Zahlen trägt Ratio die Ist-Werte ein und markiert jede Zeile als erfüllt oder verfehlt.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:16px;align-items:center">
+          <div class="big num" id="rTot" style="font-size:44px"></div>
+          <div><h4>Fundamentale Investmentattraktivität</h4><span class="small">Auf Sicht von 6 bis 12 Monaten · Regler verschieben</span></div>
+        </div>
+        <hr>
+        <div class="rt" id="rt"></div>
+        <p class="small" style="margin-top:14px">Subjektives Research-Rating, keine externe Analystenbewertung.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section class="band" id="design">
+  <div class="wrap">
+    <div class="head">
+      <h2>Design: ruhig, klar, und jede Zahl lässt sich antippen.</h2>
+      <p class="lead">Die Gestaltung folgt dem, was Apple-Produkte angenehm macht: wenig auf einmal, große Zahlen, eine Akzentfarbe für Interaktion, und Tiefe nur, wenn du sie anforderst.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card pr"><h4>Eine Frage pro Ansicht</h4><p>Jeder Bildschirm beantwortet genau eine Frage. Die Antwort steht oben, groß, in einem Satz.</p></div>
+      <div class="card pr"><h4>Schrittweise Tiefe</h4><p>Erst die Zahl, dann die Bedeutung, dann die Formel, dann die Rohdaten mit Quelle. Nie alles gleichzeitig.</p>
+        <div class="disc"><span>Zahl</span><em>→</em><span>Bedeutung</span><em>→</em><span>Formel</span><em>→</em><span>Quelle</span></div></div>
+      <div class="card pr"><h4>Regler statt Tabellen</h4><p>Jedes Modell lässt sich anfassen. Wer einen Regler bewegt, versteht den Zusammenhang schneller als durch jeden Text.</p></div>
+      <div class="card pr"><h4>Farbe hat Bedeutung</h4><p>Blau heißt: hier kannst du etwas tun. Grün und Rot nur für besser oder schlechter, immer zusammen mit Vorzeichen oder Text.</p></div>
+      <div class="card pr"><h4>Annahmen sind sichtbar</h4><p>Jeder Fair Value zeigt seine Annahmen. Jede Zahl hat eine Quelle und ein Datum. Keine Blackbox-Scores.</p></div>
+      <div class="card pr"><h4>Hell und dunkel</h4><p>SF-Typografie, großzügige Abstände, Karten mit weichen Ecken. Dunkelmodus als eigenes Farbschema, nicht invertiert.</p></div>
+    </div>
+
+    <h3 style="margin:56px 0 16px">Informationsarchitektur</h3>
+    <div class="ia">
+      <div class="card"><h4>Heute</h4><ul><li>Watchlist-Bewegungen</li><li>Tages-Briefing aus News</li><li>Anstehende Earnings</li><li>Ausgelöste Alerts</li></ul></div>
+      <div class="card"><h4>Entdecken</h4><ul><li>Sektor-Radar</li><li>Screener mit Vorlagen</li><li>Themen, z. B. KI-Infrastruktur</li></ul></div>
+      <div class="card"><h4>Unternehmen</h4><ul><li>Überblick, die fünf Fragen</li><li>Finanzen</li><li>Bewertung</li><li>News</li><li>These</li></ul></div>
+      <div class="card"><h4>Vergleich</h4><ul><li>2 bis 4 Aktien</li><li>Peer-Gruppen automatisch</li><li>Gespeicherte Vergleiche</li></ul></div>
+      <div class="card"><h4>Lernen</h4><ul><li>Lernpfad</li><li>Lektionen mit Simulatoren</li><li>Lernkarten</li><li>Glossar</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- KI -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>KI erklärt die Zahlen, rechnet sie aber nicht aus.</h2>
+      <p class="lead">Alle Kennzahlen kommen aus einer Rechen-Engine mit Quellen. Das Sprachmodell schreibt nur den Text drumherum. So bleiben die Zahlen prüfbar, und die KI kann keine erfinden.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card pr"><h4>Frag Ratio</h4><p>Fragen zur aktuellen Aktie, beantwortet aus den Daten der App, mit Verweis auf Quelle und Zeitraum.</p></div>
+      <div class="card pr"><h4>News-Einordnung</h4><p>Zuordnung zu Unternehmen, Sektor und Kennzahl, Zusammenfassung in einem Satz, Abgleich mit deiner These.</p></div>
+      <div class="card pr"><h4>Earnings-Zusammenfassung</h4><p>Nach dem Call: Was hat das Management gesagt, was hat sich gegenüber dem Vorquartal geändert.</p></div>
+      <div class="card pr"><h4>Erklärkarten</h4><p>Visuelle Kurzanalysen wie dein Distributions-Diagramm, erzeugt aus Daten und gespeichert in der These.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNIK -->
+<section class="band" id="technik">
+  <div class="wrap">
+    <div class="head">
+      <h2>Technik: ein schlanker Stack, der mit dir wächst.</h2>
+      <p class="lead">Die teuerste Zutat sind nicht Server, sondern <b>Datenlizenzen</b>. KI-Kosten bleiben klein, weil jede Meldung nur einmal zusammengefasst wird, nicht pro Nutzer.</p>
+    </div>
+    <div class="flow">
+      <div class="card"><h4>Datenquellen</h4><p>Kurse, Fundamentaldaten, SEC-Filings, News, Earnings-Termine</p></div>
+      <div class="card"><h4>Import</h4><p>Geplante Jobs, Normalisierung, Abgleich von Tickern</p></div>
+      <div class="card"><h4>Datenbank</h4><p>Postgres: Unternehmen, Finanzen, Kurse, News, Nutzerdaten</p></div>
+      <div class="card"><h4>Kennzahlen-Engine</h4><p>TTM, FCF, ROIC, EV, Bewertungen, versioniert und mit Quelle</p></div>
+      <div class="card"><h4>App &amp; KI</h4><p>Web-App, Charts, Erklärungen und News-Einordnung</p></div>
+    </div>
+    <div class="stack2">
+      <div><b>Frontend</b><span>Next.js mit TypeScript, Tailwind CSS, Radix-Komponenten, Charts mit visx oder D3, Animationen mit Motion</span></div>
+      <div><b>Backend &amp; Login</b><span>Supabase: Postgres, Auth, Row Level Security für private Watchlists und Thesen</span></div>
+      <div><b>Hosting &amp; Jobs</b><span>Vercel mit EU-Region, Cron-Jobs für Kurse, News und Earnings-Kalender</span></div>
+      <div><b>KI</b><span>Claude über die Anthropic API: Sonnet für News-Einordnung in großer Menge, Opus für tiefe Analysen</span></div>
+      <div><b>Bezahlung</b><span>Stripe für Abos, später In-App-Kauf für die iOS-App</span></div>
+      <div><b>Datenanbieter, zum Testen</b><span>Financial Modeling Prep, Finnhub, EODHD für EU-Werte, SEC EDGAR (kostenlos, US-Filings)</span></div>
+    </div>
+    <div class="card" style="margin-top:28px;background:color-mix(in srgb,var(--orange) 10%,var(--card))">
+      <h4>Wichtig vor dem ersten Kunden: Anzeige-Rechte für Daten</h4>
+      <p class="muted" style="margin-top:6px;font-size:16px">Günstige Entwickler-Tarife erlauben oft nur private Nutzung. Wer Kurse und Fundamentaldaten zahlenden Nutzern zeigt, braucht in der Regel eine kommerzielle Lizenz mit Weitergabe-Recht. Das bei jedem Anbieter vorab klären und einpreisen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PREISE -->
+<section class="band alt" id="modell">
+  <div class="wrap">
+    <div class="head">
+      <h2>Kostenlos lernen, für eigene Modelle zahlen.</h2>
+      <p class="lead">Der Einstieg muss frei sein, damit Lernende bleiben. Bezahlt wird, sobald jemand eigene Bewertungen, Vergleiche und Alerts nutzt, also echten Mehrwert spürt.</p>
+    </div>
+    <div class="grid g3 price">
+      <div class="card"><h3>Free</h3><div class="amt">0 €</div><span class="small">Lernen und beobachten</span>
+        <ul><li>Watchlist mit 5 Aktien</li><li>Unternehmensseite mit den fünf Fragen</li><li>Lernpfad, erste Lektionen</li><li>Tägliches News-Briefing</li></ul></div>
+      <div class="card hi"><h3>Plus</h3><div class="amt">9,99 €<span class="small"> / Monat</span></div><span class="small">oder 89 € im Jahr</span>
+        <ul><li>Unbegrenzte Watchlists</li><li>Bewertungslabor und Szenario-Planer</li><li>Vergleich bis 4 Aktien</li><li>Alle Lektionen und Lernkarten</li><li>Persönliche News-Alerts</li><li>These und Earnings-Checkliste</li></ul></div>
+      <div class="card"><h3>Pro</h3><div class="amt">24,99 €<span class="small"> / Monat</span></div><span class="small">Für Tiefenanalyse</span>
+        <ul><li>DCF-Baukasten</li><li>Screener mit eigenen Filtern</li><li>Earnings-Call-Zusammenfassungen</li><li>Export nach Excel</li><li>Längere Datenhistorie</li></ul></div>
+    </div>
+    <p class="small" style="margin-top:12px">Preise als Startvorschlag, vor Launch mit Nutzern testen.</p>
+  </div>
+</section>
+
+<!-- RECHT -->
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Vertrauen und Recht: Werkzeug, keine Anlageberatung.</h2>
+      <p class="lead">Ratio liefert Daten, Erklärungen und Modelle. Die Annahmen setzt der Nutzer. Das hält das Produkt außerhalb der erlaubnispflichtigen Anlageberatung und macht es zugleich glaubwürdiger.</p>
+    </div>
+    <div class="risk">
+      <div class="card"><h4>Keine persönlichen Empfehlungen</h4><p>Anlageberatung ist in Deutschland erlaubnispflichtig (BaFin). Die App und die KI sagen nie „kaufen“ oder „verkaufen“. Fair Values und Ratings sind immer die eigenen Annahmen des Nutzers.</p></div>
+      <div class="card"><h4>Eigene Kursziele vermeiden</h4><p>Veröffentlicht die Plattform selbst Kursziele oder Ratings, kann das als Anlageempfehlung nach MAR Art. 20 gelten, mit Offenlegungspflichten. Deshalb: Modelle ja, Hausmeinung nein.</p></div>
+      <div class="card"><h4>DSGVO und EU-Hosting</h4><p>Datenbank und Funktionen in der EU, nur nötige Daten, Watchlists und Thesen privat per Zugriffsregeln.</p></div>
+      <div class="card"><h4>Vor dem Launch prüfen lassen</h4><p>Eine kurze Prüfung durch eine Kanzlei für Bank- und Kapitalmarktrecht kostet wenig im Vergleich zu einer Abmahnung oder Untersagung.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="band alt" id="roadmap">
+  <div class="wrap">
+    <div class="head">
+      <h2>In drei Monaten zum ersten nutzbaren Produkt.</h2>
+      <p class="lead">Klein anfangen: US-Aktien, Web-App, die drei stärksten Bausteine. Alles andere folgt, wenn echte Nutzer zeigen, was sie brauchen.</p>
+    </div>
+    <div class="road">
+      <div class="card"><div class="when">Januar bis Februar 2027</div><h3 style="margin-top:4px">MVP: Verstehen</h3><div class="prog"><i style="width:34%"></i></div>
+        <ul><li>Login, Watchlist, Suche</li><li>Unternehmensseite mit den fünf Fragen</li><li>Bewertungslabor mit Matrix</li><li>News-Feed für die Watchlist</li><li>Sechs Lektionen aus dem Lernpfad</li><li>US-Aktien über SEC-Daten und einen Anbieter</li></ul></div>
+      <div class="card"><div class="when">März bis April 2027</div><h3 style="margin-top:4px">Beta: Bewerten und Bleiben</h3><div class="prog"><i style="width:67%"></i></div>
+        <ul><li>Vergleich bis 4 Aktien</li><li>Szenario-Planer</li><li>These, Rating, Earnings-Checkliste</li><li>Earnings-Kalender und Alerts</li><li>Frag Ratio und News-Einordnung</li><li>Plus-Abo mit Stripe</li></ul></div>
+      <div class="card"><div class="when">Ab Mai 2027</div><h3 style="margin-top:4px">Ausbau</h3><div class="prog"><i style="width:100%"></i></div>
+        <ul><li>DCF-Baukasten und Screener</li><li>Sektor-Radar für weitere Branchen</li><li>Europäische Aktien</li><li>iOS-App mit Widgets</li><li>Pro-Tarif</li></ul></div>
+    </div>
+
+    <h3 style="margin:56px 0 16px">Woran Erfolg gemessen wird</h3>
+    <div class="grid g4">
+      <div class="card"><div class="label">Nordstern</div><h4>Wöchentlich aktive Analysten</h4><p class="small" style="margin-top:6px">Nutzer mit mindestens einer interaktiven Analyse pro Woche</p></div>
+      <div class="card"><div class="label">Aktivierung</div><h4>Erste Bewertung in Sitzung 1</h4><p class="small" style="margin-top:6px">3 Aktien auf der Watchlist und ein Regler bewegt</p></div>
+      <div class="card"><div class="label">Bindung</div><h4>Rückkehr nach Earnings</h4><p class="small" style="margin-top:6px">Anteil, der zur Earnings-Checkliste zurückkommt</p></div>
+      <div class="card"><div class="label">Umsatz</div><h4>Free zu Plus</h4><p class="small" style="margin-top:6px">Startziel 3 bis 5 % der aktiven Nutzer</p></div>
+    </div>
+
+    <h3 style="margin:56px 0 16px">Risiken und Antworten</h3>
+    <div class="risk">
+      <div class="card"><h4>Datenkosten</h4><p><b>Antwort:</b> mit SEC-Daten und einem Anbieter starten, Lizenz erst mit zahlenden Nutzern erweitern.</p></div>
+      <div class="card"><h4>KI erfindet Zahlen</h4><p><b>Antwort:</b> Zahlen nur aus der Engine, KI schreibt nur Text, jede Aussage mit Quelle.</p></div>
+      <div class="card"><h4>Starke Wettbewerber</h4><p><b>Antwort:</b> Lernen, Interaktivität und gespeicherte These als Kombination, nicht mehr Daten.</p></div>
+      <div class="card"><h4>Nutzer kommen nicht wieder</h4><p><b>Antwort:</b> Earnings-Zyklus, Alerts und Tages-Briefing als natürliche Anlässe.</p></div>
+    </div>
+
+    <div class="card" style="margin-top:56px">
+      <h3>Die nächsten drei Schritte</h3>
+      <div class="loop" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:18px">
+        <div><div class="n">1</div><h4>Klickbarer Prototyp</h4><p>Unternehmensseite und Bewertungslabor als echte Web-App mit einer Aktie.</p></div>
+        <div><div class="n">2</div><h4>Datenanbieter testen</h4><p>Zwei Anbieter eine Woche vergleichen: Abdeckung, Qualität, Lizenzkosten.</p></div>
+        <div><div class="n">3</div><h4>Fünf Gespräche</h4><p>Mit Privatanlegern über ihren heutigen Analyse-Ablauf und den Prototyp.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Ratio ist ein Arbeitstitel. Alle Zahlen dienen der Illustration und sind keine Anlageberatung.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>(v>0?'+':v<0?'−':'')+de(Math.abs(v),d)+' %';
+const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+const PRICE=282.5;
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- Five questions ---------- */
+const Q=[
+ {k:'Profitabilität',q:'Wie profitabel ist das Unternehmen?',m:'EPS, EBIT, EBITDA',
+  a:'Von 100 Mio. € Umsatz bleiben 30 Mio. € operativ (EBITDA), nach Abschreibungen 20 Mio. € (EBIT) und am Ende 12 Mio. € Nettogewinn.',
+  f:'EBITDA-Marge = EBITDA ÷ Umsatz × 100 = 30 %',
+  w:'EBITDA ist kein Cashflow. Bei kapitalintensiven Firmen sind Abschreibungen echte Kosten, weil Anlagen ersetzt werden müssen.',viz:'wf'},
+ {k:'Preis',q:'Wie teuer ist das Unternehmen?',m:'KGV, PEG, EV/EBITDA',
+  a:'Unternehmen A hat das doppelte KGV, ist relativ zu seinem Wachstum aber günstiger: PEG 0,75 gegen 1,88.',
+  f:'PEG = KGV ÷ erwartetes jährliches EPS-Wachstum in %',
+  w:'PEG unter 1 heißt niedrige Bewertung relativ zum Wachstum. Die Kennzahl ignoriert aber Risiko, Schulden und wie nachhaltig das Wachstum ist.',viz:'peg'},
+ {k:'Cash',q:'Wie viel Geld erwirtschaftet es tatsächlich?',m:'FCF, FCF Yield',
+  a:'Von 100 Mio. € operativem Cashflow gehen 60 Mio. € in Investitionen. 40 Mio. € bleiben frei für Dividenden, Rückkäufe oder Schuldenabbau.',
+  f:'FCF = Operativer Cashflow − CapEx\nFCF Yield = FCF ÷ Marktkapitalisierung × 100',
+  w:'Der Nettogewinn ist eine Buchhaltungsgröße. Der Free Cashflow zeigt, was wirklich übrig bleibt.',viz:'fcf'},
+ {k:'Kapitaleffizienz',q:'Wie effizient arbeitet es mit seinem Kapital?',m:'ROIC, WACC',
+  a:'Beide verdienen 20 Mio. € NOPAT. A braucht dafür 100 Mio. € Kapital (ROIC 20 %), B 500 Mio. € (ROIC 4 %), weniger als die Kapitalkosten.',
+  f:'ROIC = NOPAT ÷ Investiertes Kapital\nNOPAT = EBIT × (1 − Steuersatz)',
+  w:'Wachstum mit einem ROIC unter dem WACC vernichtet Wert, selbst wenn der Umsatz steigt.',viz:'roic'},
+ {k:'Wert',q:'Was ist das Unternehmen wirklich wert?',m:'DCF',
+  a:'Ein Unternehmen ist so viel wert wie der Barwert seiner künftigen freien Cashflows. 100 € in zehn Jahren sind bei 10 % Zins heute 38,55 € wert.',
+  f:'Barwert = Cashflow ÷ (1 + r)^t',
+  w:'Bei Cashflows an alle Kapitalgeber nutzt man den WACC und erhält den Enterprise Value. Minus Nettoschulden ergibt den Eigenkapitalwert.',viz:'dcf'}
+];
+let qi=0;
+const qSeg=$('#qSeg');
+qSeg.innerHTML=Q.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${x.k}</button>`).join('');
+const hb=(rows,max)=>`<div class="hb">${rows.map(r=>{const w=Math.max(2,r.v/max*100);const inside=w>28;return `<div class="r"><span>${r.n}</span><div class="t"><i style="width:${w}%;background:${r.c}">${inside?r.l:''}</i>${inside?'':`<span class="out" style="left:${w}%">${r.l}</span>`}${r.line!=null?`<span class="wline" style="left:${r.line/max*100}%"></span>`:''}</div></div>`}).join('')}</div>`;
+const VIZ={
+ wf:()=>{const s=[['Umsatz',0,100,'var(--blue)',1],['Operative Kosten',30,100,'var(--card3)'],['EBITDA',0,30,'var(--blue)',1],['Abschreibungen',20,30,'var(--card3)'],['EBIT',0,20,'var(--blue)',1],['Zinsen',16,20,'var(--card3)'],['Steuern',12,16,'var(--card3)'],['Nettogewinn',0,12,'var(--green)',1]];
+  return `<div class="label">Vereinfachte GuV in Mio. €</div><div class="wf" style="margin-top:12px">${s.map(([n,a,b,c,t])=>`<div class="r${t?' tot':''}"><span>${n}</span><div class="t"><i style="left:${a}%;width:${b-a}%;background:${c}"></i></div><span>${t?'':'−'}${b-a}</span></div>`).join('')}</div>`},
+ peg:()=>`<div class="label">KGV und PEG im Vergleich</div><div style="margin-top:14px"><h4 style="margin-bottom:8px">KGV</h4>${hb([{n:'Unternehmen A',v:30,l:'30',c:'var(--blue)'},{n:'Unternehmen B',v:15,l:'15',c:'var(--b)'}],30)}<h4 style="margin:18px 0 8px">Erwartetes EPS-Wachstum</h4>${hb([{n:'Unternehmen A',v:40,l:'40 %',c:'var(--blue)'},{n:'Unternehmen B',v:8,l:'8 %',c:'var(--b)'}],40)}<h4 style="margin:18px 0 8px">PEG, Linie bei 1</h4>${hb([{n:'Unternehmen A',v:.75,l:'0,75',c:'var(--blue)',line:1},{n:'Unternehmen B',v:1.88,l:'1,88',c:'var(--b)',line:1}],2)}</div>`,
+ fcf:()=>`<div class="label">Vom operativen Cashflow zum Free Cashflow, Mio. €</div><div style="display:flex;height:64px;border-radius:12px;overflow:hidden;margin-top:16px;gap:2px"><div style="width:60%;background:var(--card3);display:grid;place-items:center;font-weight:600">CapEx 60</div><div style="width:40%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:600">FCF 40</div></div><div class="two" style="margin-top:22px"><div><div class="label">FCF-Rendite bei 100 Mrd. € Börsenwert und 8 Mrd. € FCF</div><div class="big">8 %</div></div><div><div class="label">Verwendung</div><p style="font-size:15px">Dividenden, Rückkäufe, Schuldentilgung, Übernahmen</p></div></div>`,
+ roic:()=>`<div class="label">ROIC gegen WACC von 8,1 %</div><div style="margin-top:14px">${hb([{n:'Unternehmen A',v:20,l:'20 %',c:'var(--green)',line:8.1},{n:'Unternehmen B',v:4,l:'4 %',c:'var(--red)',line:8.1}],25)}</div><div class="two" style="margin-top:20px"><div><div class="label">Investiertes Kapital A</div><div class="big num">100 Mio. €</div></div><div><div class="label">Investiertes Kapital B</div><div class="big num">500 Mio. €</div></div></div><p class="small" style="margin-top:10px">Linie: WACC aus 70 % Eigenkapital zu 10 %, 30 % Fremdkapital zu 5 %, 25 % Steuern.</p>`,
+ dcf:()=>{const y=[0,1,3,5,10];return `<div class="label">Heutiger Wert von 100 € bei 10 % Diskontierung</div><div class="cols">${y.map(t=>{const v=100/1.1**t;return `<div><b>${de(v,2)} €</b><i style="height:${v}%"></i>${t?'Jahr '+t:'Heute'}</div>`}).join('')}</div>`}
+};
+function drawQ(){const x=Q[qi];
+ $('#qText').innerHTML=`<div class="label">${x.m}</div><h3>${x.q}</h3><p style="margin-top:14px;font-size:18px;line-height:1.5">${x.a}</p><div class="formula">${x.f.replace(/\n/g,'<br>')}</div><h4>Worauf achten</h4><p class="muted" style="margin-top:4px;font-size:16px">${x.w}</p>`;
+ $('#qViz').innerHTML=VIZ[x.viz]();
+ qSeg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==qi));}
+qSeg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qi=+b.dataset.i;drawQ();});
+drawQ();
+
+/* ---------- Valuation lab ---------- */
+const eps=$('#eps'),kgv=$('#kgv');
+const ER=[12,14,15,16,18,20],KC=[18,20,22,24,26];
+const cellBg=v=>{const r=v/PRICE-1;if(Math.abs(r)<=.05)return 'var(--card2)';const a=Math.min(55,14+Math.abs(r)*90);return `color-mix(in srgb,${r>0?'var(--green)':'var(--red)'} ${a}%,var(--card))`};
+function lab(){const e=+eps.value,k=+kgv.value,fv=e*k,u=(fv/PRICE-1)*100;
+ $('#epsV').textContent=de(e,2)+' $';$('#kgvV').textContent=k+'×';
+ $('#fv').textContent=de(fv,2)+' $';const up=$('#up');up.textContent=pct(u);up.className='big num '+(u>=0?'pos':'neg');
+ $('#fvNote').textContent=`${de(e,2)} $ Gewinn je Aktie × ${k} = ${de(fv,2)} $. Damit der heutige Kurs fair wäre, bräuchte es bei diesem Gewinn ein KGV von ${de(PRICE/e,1)}.`;
+ const ne=ER.reduce((a,b)=>Math.abs(b-e)<Math.abs(a-e)?b:a),nk=KC.reduce((a,b)=>Math.abs(b-k)<Math.abs(a-k)?b:a);
+ $('#mx').innerHTML=`<thead><tr><th>EPS / KGV</th>${KC.map(c=>`<th>${c}×</th>`).join('')}</tr></thead><tbody>${ER.map(r=>`<tr><th>${r} $</th>${KC.map(c=>{const v=r*c;return `<td class="${r===ne&&c===nk?'sel':''}" style="background:${cellBg(v)}"><button type="button" data-e="${r}" data-k="${c}" aria-label="EPS ${r} Dollar, KGV ${c}: ${v} Dollar">${v}</button></td>`}).join('')}</tr>`).join('')}</tbody>`;
+ fill(eps);fill(kgv);}
+[eps,kgv].forEach(el=>el.addEventListener('input',lab));
+$('#mx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eps.value=b.dataset.e;kgv.value=b.dataset.k;lab();});
+lab();
+
+/* ---------- Scenarios ---------- */
+const S=[{n:'Bull',lo:420,hi:500,c:'var(--green)'},{n:'Base',lo:330,hi:390,c:'var(--ink2)'},{n:'Bear',lo:220,hi:270,c:'var(--red)'}];
+S.forEach(s=>s.mid=(s.lo+s.hi)/2);
+const pB=$('#pBull'),pR=$('#pBear');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;}
+function chart(svg,probs,small){
+ const W=svg.clientWidth||600,H=+svg.getAttribute('height');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+ const L=small?34:46,R=small?44:60,T=12,B=small?22:30,y0=200,y1=500;
+ const X=t=>L+t*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+ const fs=small?11:13;
+ for(let v=y0;v<=y1;v+=small?100:50){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-dasharray':'3 4'},svg);const t=el('text',{x:L-8,y:Y(v)+4,'text-anchor':'end','font-size':fs,fill:'var(--ink2)'},svg);t.textContent='$'+v;}
+ const lb=[['Dez. 2026',0,'start'],['Dez. 2027',1,'end']];lb.forEach(([s,t,a])=>{const e=el('text',{x:X(t),y:H-6,'text-anchor':a,'font-size':fs,fill:'var(--ink2)'},svg);e.textContent=s;});
+ S.forEach((s,i)=>{const p=probs[i];
+  el('polygon',{points:`${X(0)},${Y(PRICE)} ${X(1)},${Y(s.hi)} ${X(1)},${Y(s.lo)}`,fill:s.c,'fill-opacity':.12},svg);
+  el('line',{x1:X(0),y1:Y(PRICE),x2:X(1),y2:Y(s.mid),stroke:s.c,'stroke-width':small?2:1.5+p/100*5,'stroke-dasharray':'7 5','stroke-linecap':'round'},svg);
+  const c=el('circle',{cx:X(1),cy:Y(s.mid),r:small?3:5,fill:s.c},svg);const tt=el('title',{},c);tt.textContent=`${s.n}: ${s.lo}–${s.hi} $, Mitte ${s.mid} $`+(small?'':`, ${p} %`);
+  const t=el('text',{x:X(1)+8,y:Y(s.mid)+(small?4:5),'font-size':small?12:15,'font-weight':600,fill:'var(--ink)'},svg);t.textContent='$'+s.mid;});
+ el('circle',{cx:X(0),cy:Y(PRICE),r:small?4:6,fill:'var(--ink)',stroke:'var(--card)','stroke-width':2},svg);
+}
+const probs=()=>{let b=+pB.value,r=+pR.value;if(b+r>100)r=100-b;return [b,100-b-r,r];};
+function scen(){const p=probs();pR.value=p[2];
+ $('#pBullV').textContent=p[0]+' %';$('#pBearV').textContent=p[2]+' %';
+ const w=S.reduce((a,s,i)=>a+s.mid*p[i]/100,0),r=(w/PRICE-1)*100;
+ $('#wt').textContent=de(w,2)+' $';const wr=$('#wtR');wr.textContent=pct(r);wr.className='num '+(r>=0?'pos':'neg');
+ $('#scn').innerHTML=`<thead><tr><th>Szenario</th><th>Wahrsch.</th><th>Kursbereich</th><th>Rendite</th></tr></thead><tbody>${S.map((s,i)=>{const rr=(s.mid/PRICE-1)*100;return `<tr><td><i class="sw" style="background:${s.c}"></i>${s.n}</td><td>${p[i]} %</td><td>${s.lo}–${s.hi} $</td><td class="${rr>=0?'pos':'neg'}">${pct(rr)}</td></tr>`}).join('')}</tbody>`;
+ chart($('#scnChart'),p,false);fill(pB);fill(pR);}
+[pB,pR].forEach(e=>e.addEventListener('input',scen));
+const roS=new ResizeObserver(()=>{scen();chart($('#heroChart'),[25,55,20],true);});
+roS.observe($('#scnChart'));roS.observe($('#heroChart'));
+scen();
+
+/* ---------- Compare ---------- */
+const C=[
+ {g:'Wachstum',n:'Umsatzwachstum',s:'3 Jahre p. a.',a:18,b:4,u:'%',hi:1,x:'Helio wächst viereinhalbmal so schnell. Wachstum ist aber nur wertvoll, wenn der ROIC über den Kapitalkosten liegt.'},
+ {g:'Profitabilität',n:'EBIT-Marge',a:28,b:9,u:'%',hi:1,x:'Software skaliert: zusätzlicher Umsatz kostet kaum zusätzlich. Industrie trägt hohe Material- und Personalkosten.'},
+ {g:'Bewertung',n:'KGV',a:30,b:15,u:'×',hi:0,x:'Nach KGV ist Helio doppelt so teuer. Das allein sagt aber nichts über Wachstum oder Schulden.'},
+ {g:'Bewertung',n:'PEG',a:.86,b:1.88,u:'',d:2,hi:0,x:'Relativ zum erwarteten EPS-Wachstum von 35 % gegen 8 % ist Helio günstiger bewertet.'},
+ {g:'Bewertung',n:'EV/EBITDA',a:21,b:8,u:'×',hi:0,x:'Brückners niedriger Wert enthält bereits seine Schulden. Trotzdem deutlich günstiger, weil der Markt wenig Wachstum erwartet.'},
+ {g:'Cashflow',n:'FCF-Rendite',a:3.2,b:5.4,u:'%',d:1,hi:1,x:'Pro investiertem Euro Börsenwert liefert Brückner heute mehr freien Cashflow. Helio investiert noch stark in Wachstum.'},
+ {g:'Kapital',n:'ROIC',a:24,b:6,u:'%',hi:1,x:'Helio braucht wenig Kapital für seinen Gewinn. Brückner bindet viel Geld in Maschinen und Lager.'},
+ {g:'Kapital',n:'ROIC − WACC',s:'Prozentpunkte',a:15.5,b:-1.5,u:' pp',d:1,hi:1,x:'Brückner verdient seine Kapitalkosten nicht. Jedes Wachstum dort vernichtet derzeit Wert.'},
+ {g:'Bilanz',n:'Nettoschulden / EBITDA',a:-.4,b:3.1,u:'×',d:1,hi:0,x:'Helio hat mehr Cash als Schulden (negativer Wert). Brückner bräuchte gut drei Jahres-EBITDA zur Tilgung.'}
+];
+const G=['Alle','Bewertung','Profitabilität','Kapital','Cashflow'];let cg='Alle';
+const cSeg=$('#cSeg');cSeg.innerHTML=G.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===cg}">${g}</button>`).join('');
+const fmt=(v,c)=>(v<0?'−':'')+de(Math.abs(v),c.d||0)+c.u;
+function cmp(){const rows=C.filter(c=>cg==='Alle'||c.g===cg||(cg==='Profitabilität'&&c.g==='Wachstum'));
+ $('#cRows').innerHTML=rows.map((c,i)=>{const m=Math.max(Math.abs(c.a),Math.abs(c.b));const aw=c.hi?c.a>c.b:c.a<c.b;
+  const bar=(v,col,win)=>`<div class="bl"><div><i style="width:${Math.max(2,Math.abs(v)/m*100)}%;background:${col}"></i></div><span class="${win?'win':''}">${fmt(v,c)}</span></div>`;
+  return `<div class="crow" role="button" tabindex="0" aria-expanded="false"><div class="nm">${c.n}<small>${c.s||(c.hi?'höher ist besser':'niedriger ist besser')}</small></div><div class="bars">${bar(c.a,'var(--blue)',aw)}${bar(c.b,'var(--b)',!aw)}</div><div class="ex">${c.x}</div></div>`}).join('');
+ const wins=C.filter(c=>c.hi?c.a>c.b:c.a<c.b).length;
+ $('#cSum').innerHTML=`<span class="dot"></span><div><b>Einordnung:</b> Helio liegt bei ${wins} von ${C.length} Kennzahlen vorn und ist nach KGV doppelt so teuer, relativ zum Wachstum aber günstiger. Brückner ist billiger, verdient seine Kapitalkosten aber nicht (ROIC 6 % bei WACC 7,5 %).</div>`;
+ cSeg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===cg));}
+cSeg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cg=b.dataset.g;cmp();});
+const tog=r=>r.setAttribute('aria-expanded',r.getAttribute('aria-expanded')!=='true');
+$('#cRows').addEventListener('click',e=>{const r=e.target.closest('.crow');r&&tog(r);});
+$('#cRows').addEventListener('keydown',e=>{const r=e.target.closest('.crow');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(r);}});
+cmp();
+
+/* ---------- Lessons ---------- */
+const sh=$('#sh'),ro=$('#ro'),wa=$('#wa'),dr=$('#dr'),rq=$('#rq'),rr=$('#rr');
+function lessons(){
+ const s=+sh.value,e=1000/s,g=(e/10-1)*100;
+ $('#shV').textContent=s+' Mio.';$('#shE').textContent=de(e,2)+' €';const sg=$('#shG');sg.textContent=pct(g);sg.className='big num '+(g>=0?'pos':'neg');
+ const r=+ro.value,w=+wa.value,sp=r-w;
+ $('#roV').textContent=de(r,1)+' %';$('#waV').textContent=de(w,1)+' %';
+ const se=$('#spr');se.textContent=(sp>0?'+':sp<0?'−':'')+de(Math.abs(sp),1)+' pp';se.className='big num '+(sp>=0?'pos':'neg');
+ const ev=$('#eva');ev.textContent=(sp<0?'−':'')+de(Math.abs(sp),1)+' Mio. €';ev.className='big num '+(sp>=0?'pos':'neg');
+ $('#evaN').textContent=sp>0?'Das Unternehmen schafft wirtschaftlichen Mehrwert: jeder investierte Euro verdient mehr, als er kostet.':sp<0?'Das Unternehmen vernichtet Wert. Mehr Wachstum würde es noch verschlimmern.':'Rendite und Kapitalkosten gleichen sich aus: Wachstum schafft hier keinen Wert.';
+ const d=+dr.value/100;$('#drV').textContent=de(+dr.value,1)+' %';
+ $('#pvC').innerHTML=[0,1,3,5,10].map(t=>{const v=100/(1+d)**t;return `<div><b>${de(v,2)} €</b><i style="height:${v*0.8}%"></i>${t?'Jahr '+t:'Heute'}</div>`}).join('');
+ const q=+rq.value/100,k=+rr.value/100,cgr=q*k;
+ $('#rqV').textContent=rq.value+' %';$('#rrV').textContent=rr.value+' %';
+ $('#cg').textContent=de(cgr*100,1)+' %';const v5=100*(1+cgr)**5;$('#c5').textContent=de(v5,1)+' Mrd. $';
+ const vals=[0,1,2,3,4,5].map(t=>100*(1+cgr)**t),mx=Math.max(...vals,250);
+ $('#cpC').innerHTML=vals.map((v,t)=>`<div><b>${de(v,0)}</b><i style="height:${v/mx*80}%;background:color-mix(in srgb,var(--blue) ${55+t*9}%,var(--card3))"></i>Jahr ${t}</div>`).join('');
+ [sh,ro,wa,dr,rq,rr].forEach(fill);}
+[sh,ro,wa,dr,rq,rr].forEach(x=>x.addEventListener('input',lessons));
+lessons();
+
+/* ---------- News ---------- */
+const N=[
+ {c:['watchlist','ki','cloud'],src:'Unternehmensmeldung',t:'vor 2 Std.',h:'Google erweitert Gemini Enterprise um Agenten für Workspace',s:'Neue Agenten übernehmen Aufgaben in Gmail, Docs und Drive und werden pro Nutzer abgerechnet.',tags:['Alphabet','Cloud-Umsatz','Abo-Erlöse'],i:'pos',why:'Stützt deine These: Monetarisierung über bestehende Distribution.'},
+ {c:['ki','halbleiter','watchlist'],src:'Branchenbericht',t:'vor 5 Std.',h:'Hyperscaler planen höhere Rechenzentrums-Investitionen für 2027',s:'Mehr Nachfrage nach KI-Chips, gleichzeitig steigen die CapEx-Budgets der großen Cloud-Anbieter weiter.',tags:['Nvidia','Alphabet','CapEx','Free Cashflow'],i:'neu',why:'Gemischt: gut für Chip-Lieferanten, Druck auf die Cashflow-Qualität (dein Rating 4/10).'},
+ {c:['makro'],src:'Marktbericht',t:'vor 7 Std.',h:'Renditen zehnjähriger US-Staatsanleihen steigen',s:'Höhere Zinsen erhöhen den Diskontsatz und drücken den Barwert weit in der Zukunft liegender Cashflows.',tags:['WACC','Wachstumswerte','Lektion: Zeitwert des Geldes'],i:'neg',why:'Betrifft Bewertungen deiner gesamten Watchlist, besonders wachstumsstarke Titel.'},
+ {c:['cloud','watchlist'],src:'Marktforschung',t:'gestern',h:'Cloud-Marktanteile Q3: Google Cloud legt um drei Punkte zu',s:'Google Cloud kommt auf 16 % nach 13 % im Vorjahr, AWS sinkt von 29 auf 26 %.',tags:['Alphabet','Amazon','Marktanteil'],i:'pos',why:'Passt zur These: Wachstum aus Cloud.'},
+ {c:['halbleiter','ki','watchlist'],src:'Unternehmensmeldung',t:'gestern',h:'AWS stellt neue Generation eigener KI-Chips vor',s:'Amazon baut die eigene Chip-Reihe für Training und Inferenz aus und senkt die Abhängigkeit von Zulieferern.',tags:['Amazon','Nvidia','Wettbewerb TPU'],i:'neu',why:'Wettbewerb für deine Annahme zur TPU-Monetarisierung im Blick behalten.'},
+ {c:['watchlist'],src:'Termin',t:'vor 2 Tagen',h:'Microsoft bestätigt Termin für Quartalszahlen Ende Januar',s:'Im Fokus stehen das Wachstum von Azure und die Investitionen in KI-Infrastruktur.',tags:['Microsoft','Earnings','Azure'],i:'neu',why:'Zum Kalender hinzugefügt. Ratio erinnert dich einen Tag vorher.'}
+];
+const NC=[['alle','Alle'],['watchlist','Watchlist'],['ki','KI'],['cloud','Cloud'],['halbleiter','Halbleiter'],['makro','Makro']];let nf='watchlist';
+const IMP={pos:['▲','positiv'],neg:['▼','negativ'],neu:['●','gemischt / neutral']};
+const nChips=$('#nChips');
+function news(){nChips.innerHTML=NC.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===nf}">${l}</button>`).join('');
+ const items=N.filter(n=>nf==='alle'||n.c.includes(nf));
+ $('#nList').innerHTML=items.map(n=>`<article class="item"><div class="meta"><span>${n.src}</span><span>·</span><span>${n.t}</span><span class="imp ${n.i}" style="margin-left:auto">${IMP[n.i][0]} ${IMP[n.i][1]}</span></div><h4>${n.h}</h4><p>${n.s}</p><div class="tags">${n.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div><div class="why">${n.why}</div></article>`).join('')||'<p class="muted" style="padding:20px 0">Keine Meldungen in diesem Filter.</p>';}
+nChips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nf=b.dataset.k;news();});
+news();
+const SH=[['Amazon AWS',26,'−3 pp ggü. Q3 2025'],['Microsoft Azure',19,''],['Google Cloud',16,'+3 pp ggü. Q3 2025'],['Andere Anbieter',39,'']];
+$('#share').innerHTML=SH.map(([n,v,d])=>`<div class="r"><span>${n}${d?` <span class="small ${d[0]==='+'?'pos':'neg'}" style="color:${d[0]==='+'?'var(--green)':'var(--red)'}">${d}</span>`:''}</span><span>${v} %</span><div><i style="width:${v/40*100}%;${n==='Google Cloud'?'background:var(--blue)':''}"></i></div></div>`).join('');
+
+/* ---------- Rating ---------- */
+const RT=[['Technologische Positionierung',9.5],['Wettbewerbsvorteile / Moat',9.5],['Wachstumspotenzial',9],['Aktienbewertung',8],['Bilanzstärke',8],['Aktuelle Cashflow-Qualität',4],['Kurzfristiges Momentum',6],['Langfristige Innovationsfähigkeit',9.5]];
+const rcol=v=>v>=7?'var(--green)':v>=5?'var(--orange)':'var(--red)';
+$('#rt').innerHTML=RT.map(([n,v],i)=>`<div class="r"><span>${n}</span><span id="rv${i}"></span><input type="range" id="r${i}" min="0" max="10" step="0.5" value="${v}" aria-label="${n}"></div>`).join('');
+function rating(){let s=0;RT.forEach((_,i)=>{const x=$('#r'+i),v=+x.value;s+=v;$('#rv'+i).textContent=de(v,v%1?1:0)+'/10';x.style.setProperty('--c',rcol(v));fill(x);});
+ const t=Math.round(s/RT.length*2)/2;$('#rTot').textContent=de(t,t%1?1:0)+'/10';}
+$('#rt').addEventListener('input',rating);
+rating();
+}
+</script>
+</body>
+</html>
