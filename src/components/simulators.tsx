@@ -11,7 +11,7 @@ import { cx, Slider } from "./ui";
 
 function Result({ label, value, tone, big }: { label: string; value: ReactNode; tone?: "green" | "red" | "neutral"; big?: boolean }) {
   return (
-    <div className="rounded-2xl bg-card2 px-4 py-3">
+    <div className="rounded-[14px] bg-card2 px-4 py-3">
       <p className="text-[12px] font-medium text-ink2">{label}</p>
       <p className={cx("num font-semibold", big ? "text-[26px]" : "text-[19px]", tone === "green" && "text-green", tone === "red" && "text-red")}>{value}</p>
     </div>

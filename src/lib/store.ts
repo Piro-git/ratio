@@ -11,7 +11,6 @@ import type { SectorId } from "./data/specs";
 
 export type Plan = "free" | "plus";
 export type Mode = "einsteiger" | "profi";
-export type ThemePref = "system" | "light" | "dark";
 
 export interface Position {
   ticker: string;
@@ -32,7 +31,6 @@ interface State {
   followedSectors: SectorId[];
   plan: Plan;
   mode: Mode;
-  theme: ThemePref;
   theses: Record<string, Thesis>;
   ratings: Record<string, Ratings>;
   valuations: Record<string, Valuation>;
@@ -52,7 +50,6 @@ interface Actions {
   toggleSector: (s: SectorId) => void;
   setPlan: (p: Plan) => void;
   setMode: (m: Mode) => void;
-  setTheme: (t: ThemePref) => void;
   setThesis: (t: string, th: Thesis) => void;
   setKpi: (t: string, kpi: Kpi) => void;
   setRatings: (t: string, r: Ratings) => void;
@@ -79,7 +76,6 @@ const initial: State = {
   followedSectors: ["halbleiter", "software"],
   plan: "free",
   mode: "einsteiger",
-  theme: "system",
   theses: {},
   ratings: {},
   valuations: {},
@@ -125,7 +121,6 @@ export const useStore = create<State & Actions>()(
           compare: plan === "free" ? s.compare.slice(0, FREE_LIMITS.compare) : s.compare,
         })),
       setMode: (mode) => set({ mode }),
-      setTheme: (theme) => set({ theme }),
       setThesis: (t, th) => set((s) => ({ theses: { ...s.theses, [t]: th } })),
       setKpi: (t, kpi) =>
         set((s) => {

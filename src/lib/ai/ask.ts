@@ -97,7 +97,7 @@ export function ask(question: string, contextTicker?: string): AskAnswer {
           : `${b.name} wächst schneller. ${(b.m.pe ?? 99) < (a.m.pe ?? 99) ? "Und ist nach KGV sogar günstiger." : "Dafür zahlst du nach KGV mehr."}`,
       ],
       sources: [`Kennzahlen-Engine (${a.ticker}, ${b.ticker}, Demo-Daten)`],
-      links: [{ label: "Im Vergleich öffnen", href: `/vergleich?t=${a.ticker},${b.ticker}` }],
+      links: [{ label: "Im Vergleich öffnen", href: `/maerkte/vergleich?t=${a.ticker},${b.ticker}` }],
     };
   }
 

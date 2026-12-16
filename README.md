@@ -16,20 +16,31 @@ npm run dev        # http://localhost:3000
 Weitere Befehle: `npm test` (Kennzahlen-Engine und Demo-Daten), `npm run lint`, `npm run typecheck`,
 `npm run build`.
 
-## Bereiche
+## Navigation
+
+Vier Orte statt sieben, dazu Suche und Einstellungen. Auf dem Desktop eine Seitenleiste mit Watchlist,
+auf dem Handy eine Tab-Leiste mit eigenem Suchknopf.
 
 | Route | Inhalt |
 | --- | --- |
-| `/` Heute | Depotwert mit Verlauf, Tages-Briefing, Watchlist, Signale, relevante News, Termine, Weiterlernen, Markt |
-| `/portfolio` | Positionen (hinzufügen, bearbeiten, löschen), Aufteilung nach Aktie/Sektor, Depot-Kennzahlen; Watchlist mit Free-Limit und Sektoren folgen |
-| `/entdecken` | Sektoren, Themen, Screener mit Presets und Filtern, Sektor-Radar (Cloud-Marktanteile) |
-| `/vergleich` | 2–4 Aktien: indexierter Kursverlauf, fünf Fragen, alle Kennzahlen mit Bestwert je Zeile, Zusammenfassung in Worten |
-| `/news` | Feed „Für dich“ oder alle, Filter nach Wirkung und Thema, Einordnung je Meldung, Bezug zur These, Kalender |
-| `/lernen` | Lernpfad in 9 Schritten, fünf Fragen, Glossar; jede Lektion mit Formel, Beispiel, Simulator und Quiz |
-| `/profil` | Free/Plus/Pro (simuliert), Erklärmodus Einsteiger/Profi, Darstellung, Benachrichtigungen, Daten zurücksetzen |
-| `/aktie/[ticker]` | Überblick (Kurs, fünf Fragen, fairer Wert), Finanzen (10 Jahre/8 Quartale), Bewertung (Bewertungslabor mit Matrix, Reverse-Bewertung, Szenario-Planer, DCF-Check im Profi-Modus), News, These (These, Rating, Earnings-Checkliste, Katalysatoren) |
+| `/` Übersicht | Depotwert mit Verlauf, „Heute wichtig“, Depot und Watchlist in einer Tabelle mit Bewertungsband, Aufteilung, Depot-Kennzahlen, relevante News, Termine |
+| `/maerkte` Märkte | Überblick: Indizes, Sektoren, Themen, Sektor-Radar (Cloud-Marktanteile) |
+| `/maerkte/screener` | Screener mit Presets, Sektorwahl, Filtern und Bewertungsband |
+| `/maerkte/vergleich` | 2–4 Aktien: indexierter Kursverlauf, Zusammenfassung, fünf Fragen, alle Kennzahlen mit Bestwert je Zeile |
+| `/news` News | Feed „Für dich“ oder alle, Filter nach Wirkung und Thema, Einordnung je Meldung, Bezug zur These, Kalender, Sektoren folgen |
+| `/lernen` Lernen | Lernpfad in 9 Schritten, fünf Fragen, Glossar; jede Lektion mit Formel, Beispiel, Simulator und Quiz |
+| `/aktie/[ticker]` | Überblick (Kurs, fairer Wert mit Bewertungsband, fünf Fragen), Finanzen (10 Jahre/8 Quartale), Bewertung (Bewertungslabor mit Matrix, Reverse-Bewertung, Szenario-Planer, DCF-Check im Profi-Modus), News, These (These, Rating, Earnings-Checkliste, Katalysatoren) |
+| `/einstellungen` | Konto, Abo Free/Plus/Pro (simuliert), Erklärmodus Einsteiger/Profi, Benachrichtigungen, Rechtliches, Daten zurücksetzen |
 
-Überall: Suche mit ⌘K, „Frag Ratio“ (regelbasiert, verweigert Kauf-/Verkaufsempfehlungen), Info-Sheet zu jeder Kennzahl.
+Alte Adressen (`/portfolio`, `/entdecken`, `/vergleich`, `/profil`) leiten weiter. Überall: Suche mit ⌘K,
+„Frag Ratio“ (regelbasiert, verweigert Kauf-/Verkaufsempfehlungen), Info-Sheet zu jeder Kennzahl.
+
+## Design
+
+- Apple-Designsprache: Systemschrift (SF Pro), helles und dunkles Erscheinungsbild nach Systemeinstellung, ein Akzent (Blau) für Aktionen und „deine Bewertung“, Grün/Rot nur für Veränderungen.
+- Glas nur auf der Bedienebene (Seitenleiste, Toolbar beim Scrollen, Tab-Leiste, Sheets, Suche), nie auf Inhalten. Fallbacks für reduzierte Transparenz, erhöhten Kontrast und reduzierte Bewegung.
+- Signaturelement **Bewertungsband**: eine Skala von Bear-Tief bis Bull-Hoch, das Base-Szenario als dunkles Segment, der faire Wert als blauer Strich, der Kurs als Punkt. Es steht auf der Aktienseite, in Übersicht, Screener und Vergleich.
+- Gestaltungsbausteine in `src/components/ui.tsx` (Card, PageHeader, Segmented, SubNav, Button, Sheet …), Diagramme in `src/components/charts.tsx`, Farbwerte als CSS-Variablen in `src/app/globals.css`.
 
 ## Aufbau
 

@@ -5,7 +5,7 @@ import { getCompany, type Period } from "@/lib/data/companies";
 import { fmtBig, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { Columns } from "../../charts";
-import { Card, Chip, cx, InfoButton, SectionTitle, Segmented, Stat } from "../../ui";
+import { Card, Chip, cx, InfoButton, Segmented, Stat } from "../../ui";
 
 type MetricKey = "revenue" | "ebit" | "netIncome" | "eps" | "fcf" | "capex" | "ebitMargin" | "shares";
 
@@ -58,19 +58,15 @@ export function FinanzenView({ ticker }: { ticker: string }) {
   ];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <Card className="lg:col-span-2">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-1.5 text-[20px] font-semibold">{m.label}{m.info && <InfoButton k={m.info} />}</h2>
-          <Segmented size="sm" options={[{ value: "jahr", label: "10 Jahre" }, { value: "quartal", label: "8 Quartale" }]} value={period} onChange={setPeriod} label="Zeitraum" />
-        </div>
-        <div className="no-scrollbar -mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card className="lg:col-span-2" title={<>{m.label}{m.info && <InfoButton k={m.info} />}</>} action={<Segmented size="sm" options={[{ value: "jahr", label: "10 Jahre" }, { value: "quartal", label: "8 Quartale" }]} value={period} onChange={setPeriod} label="Zeitraum" />}>
+        <div className="no-scrollbar -mx-5 mb-5 flex gap-1.5 overflow-x-auto px-5 pb-0.5">
           {metrics.map((x) => (
             <Chip key={x.key} active={x.key === key} onClick={() => setKey(x.key)}>{x.label}</Chip>
           ))}
         </div>
-        <Columns data={data} format={m.fmt} color={m.color} height={200} highlightLast />
-        <p className="mt-4 text-[15px] leading-relaxed">
+        <Columns data={data} format={m.fmt} color={m.color} height={210} highlightLast />
+        <p className="mt-5 border-t border-line pt-4 text-[14px] leading-relaxed">
           {sentence}{" "}
           <span className="text-ink2">
             Zuletzt {period === "quartal" ? "gegenüber dem Vorjahresquartal" : "gegenüber dem Vorjahr"}:{" "}
@@ -79,10 +75,8 @@ export function FinanzenView({ ticker }: { ticker: string }) {
         </p>
       </Card>
 
-      <div className="space-y-5">
-        <Card>
-          <SectionTitle title="Vom Umsatz zum Cash" />
-          <p className="-mt-1 mb-4 text-[13px] text-ink2">Letzte 12 Monate, in Mrd. $</p>
+      <div className="space-y-4">
+        <Card title="Vom Umsatz zum Cash" sub="Letzte 12 Monate, in Mrd. $">
           <Waterfall
             steps={[
               { label: "Umsatz", value: ttm.revenue, kind: "total" },
@@ -92,15 +86,14 @@ export function FinanzenView({ ticker }: { ticker: string }) {
               { label: "Nettogewinn", value: ttm.netIncome, kind: "total" },
             ]}
           />
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4">
             <div><p className="text-[12px] text-ink2">Op. Cashflow</p><p className="num text-[15px] font-semibold">{fmtNum(ttm.ocf, 0)}</p></div>
-            <div><p className="text-[12px] text-ink2">− Capex</p><p className="num text-[15px] font-semibold text-orange">{fmtNum(ttm.capex, 0)}</p></div>
-            <div><p className="text-[12px] text-ink2">= FCF</p><p className={cx("num text-[15px] font-semibold", ttm.fcf >= 0 ? "text-green" : "text-red")}>{fmtNum(ttm.fcf, 0)}</p></div>
+            <div><p className="text-[12px] text-ink2">− Investitionen</p><p className="num text-[15px] font-semibold">{fmtNum(ttm.capex, 0)}</p></div>
+            <div><p className="text-[12px] text-ink2">= Free Cashflow</p><p className={cx("num text-[15px] font-semibold", ttm.fcf >= 0 ? "text-green" : "text-red")}>{fmtNum(ttm.fcf, 0)}</p></div>
           </div>
         </Card>
-        <Card>
-          <SectionTitle title="Bilanz" />
-          <div className="grid grid-cols-2 gap-4">
+        <Card title="Bilanz">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
             <Stat label="Cash" value={fmtBig(c.cash)} />
             <Stat label="Schulden" value={fmtBig(c.debt)} />
             <Stat label="Nettoverschuldung" value={c.m.netDebt < 0 ? <span className="text-green">Netto-Cash</span> : fmtBig(c.m.netDebt)} sub={c.m.netDebt < 0 ? fmtBig(-c.m.netDebt) : undefined} info="netDebt" />
@@ -109,33 +102,31 @@ export function FinanzenView({ ticker }: { ticker: string }) {
         </Card>
       </div>
 
-      <Card className="lg:col-span-3">
-        <SectionTitle title={period === "jahr" ? "Jahreszahlen" : "Quartalszahlen"} />
-        <div className="-mx-2 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-[13px]">
+      <Card className="lg:col-span-3" flush title={period === "jahr" ? "Jahreszahlen" : "Quartalszahlen"} sub="In Mrd. $. Demo-Daten, aus Kennwerten abgeleitet und nicht identisch mit den veröffentlichten Zahlen.">
+        <div className="thin-scrollbar overflow-x-auto pb-2">
+          <table className="data-table min-w-[820px] text-[13px]">
             <thead>
-              <tr className="text-[12px] text-ink2">
-                <th className="sticky left-0 bg-card px-2 pb-2 text-left font-medium">in Mrd. $</th>
+              <tr>
+                <th className="sticky left-0 z-[1] bg-card">Position</th>
                 {rows.map((p) => (
-                  <th key={p.label} className="px-2 pb-2 text-right font-medium">{p.label}</th>
+                  <th key={p.label} className="text-right">{p.label}</th>
                 ))}
-                <th className="px-2 pb-2 text-right font-semibold text-ink">12 M.</th>
+                <th className="bg-card2 text-right text-ink">12 M.</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {tableRows.map((r) => (
                 <tr key={r.label} className={r.bold ? "font-semibold" : ""}>
-                  <td className="sticky left-0 whitespace-nowrap bg-card px-2 py-2">{r.label}</td>
+                  <td className="sticky left-0 z-[1] whitespace-nowrap bg-card">{r.label}</td>
                   {rows.map((p) => (
-                    <td key={p.label} className="num px-2 py-2 text-right">{r.get(p)}</td>
+                    <td key={p.label} className="num text-right">{r.get(p)}</td>
                   ))}
-                  <td className="num bg-card2/60 px-2 py-2 text-right">{r.get(ttm)}</td>
+                  <td className="num bg-card2 text-right">{r.get(ttm)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[12px] text-ink3">Demo-Daten, aus Kennwerten abgeleitet und nicht identisch mit den veröffentlichten Zahlen.</p>
       </Card>
     </div>
   );
@@ -155,8 +146,8 @@ function Waterfall({ steps }: { steps: { label: string; value: number; kind: "to
         const width = Math.abs(s.value);
         return (
           <div key={s.label} className="flex items-center gap-3">
-            <span className="w-28 shrink-0 text-[13px] text-ink2">{s.label}</span>
-            <div className="relative h-5 flex-1">
+            <span className="w-[118px] shrink-0 text-[13px] text-ink2">{s.label}</span>
+            <div className="relative h-4 flex-1">
               <div
                 className="absolute h-full rounded-[4px]"
                 style={{

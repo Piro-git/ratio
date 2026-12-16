@@ -22,7 +22,7 @@ async function Lesson({ params }: { params: PageProps<"/lernen/[slug]">["params"
 
 export default function Page({ params }: PageProps<"/lernen/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl bg-card2" />}>
+    <Suspense fallback={<div className="mx-auto h-96 max-w-3xl animate-pulse rounded-[18px] bg-card2" />}>
       <Lesson params={params} />
     </Suspense>
   );

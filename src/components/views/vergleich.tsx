@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { Plus, Trophy, X } from "lucide-react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Plus, X } from "lucide-react";
 import { getCompanies, getCompany, getPeers, type Company } from "@/lib/data/companies";
 import { fmtBig, fmtDate, fmtMult, fmtNum, fmtPct, fmtPp } from "@/lib/format";
 import { fiveAnswers, STATUS_LABEL } from "@/lib/insights";
 import { FREE_LIMITS, useStore } from "@/lib/store";
-import { LineChart, SERIES_COLORS } from "../charts";
-import { RANGES, sliceRange, thin, type Range } from "../stock";
-import { Card, cx, InfoButton, PageHeader, SectionTitle, Segmented, StatusDot, TickerMark, UpgradeHint } from "../ui";
+import { FairRange, LineChart, SERIES_COLORS } from "../charts";
+import { RANGES, sliceRange, thin, useValuation, type Range } from "../stock";
+import { Card, cx, InfoButton, Segmented, StatusDot, TextLink, UpgradeHint } from "../ui";
 
 interface Row {
   label: string;
@@ -93,12 +93,73 @@ function ParamSync() {
   return null;
 }
 
+function AddMenu({ exclude, onAdd }: { exclude: string[]; onAdd: (t: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex h-9 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3.5 text-[13.5px] font-medium text-ink2 transition-colors hover:border-blue hover:text-blue"
+      >
+        <Plus size={15} strokeWidth={2.2} /> Aktie hinzufügen
+      </button>
+      {open && (
+        <div className="glass-strong sheet-in absolute left-0 top-full z-20 mt-2 max-h-80 w-72 overflow-y-auto rounded-[16px] p-1.5">
+          {getCompanies()
+            .filter((c) => !exclude.includes(c.ticker))
+            .map((c) => (
+              <button
+                key={c.ticker}
+                onClick={() => {
+                  onAdd(c.ticker);
+                  setOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left transition-colors hover:bg-card3"
+              >
+                <span className="ticker w-14 text-[12.5px]">{c.ticker}</span>
+                <span className="truncate text-[14px]">{c.name}</span>
+              </button>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SummaryRow({ c, color, wins }: { c: Company; color: string; wins: number }) {
+  const v = useValuation(c);
+  return (
+    <li className="flex items-center gap-3 py-2.5">
+      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium">{c.name}</span>
+        <span className="num text-[12.5px] text-ink2">{wins} Bestwerte</span>
+      </span>
+      <FairRange size="sm" price={c.price} fair={v.fair} scenarios={v.scenarios} />
+    </li>
+  );
+}
+
 export function VergleichView() {
   const compare = useStore((s) => s.compare);
   const setCompare = useStore((s) => s.setCompare);
   const plan = useStore((s) => s.plan);
   const [range, setRange] = useState<Range>("1J");
-  const [adding, setAdding] = useState(false);
   const max = plan === "free" ? FREE_LIMITS.compare : 4;
   const cs = compare.map((t) => getCompany(t)).filter((c): c is Company => !!c);
 
@@ -117,10 +178,12 @@ export function VergleichView() {
   const wins = useMemo(() => {
     const out: Record<string, number> = {};
     cs.forEach((c) => (out[c.ticker] = 0));
-    GROUPS.forEach((g) => g.rows.forEach((r) => {
-      const w = winner(cs, r);
-      if (w) out[w] += 1;
-    }));
+    GROUPS.forEach((g) =>
+      g.rows.forEach((r) => {
+        const w = winner(cs, r);
+        if (w) out[w] += 1;
+      }),
+    );
     return out;
   }, [cs]);
 
@@ -128,13 +191,11 @@ export function VergleichView() {
   const add = (t: string) => {
     if (compare.length >= max || compare.includes(t)) return;
     setCompare([...compare, t]);
-    setAdding(false);
   };
 
   const summary = useMemo(() => {
     if (cs.length < 2) return null;
-    const by = (f: (c: Company) => number | null, high = true) =>
-      [...cs].filter((c) => f(c) != null).sort((a, b) => (high ? f(b)! - f(a)! : f(a)! - f(b)!))[0];
+    const by = (f: (c: Company) => number | null, high = true) => [...cs].filter((c) => f(c) != null).sort((a, b) => (high ? f(b)! - f(a)! : f(a)! - f(b)!))[0];
     const fast = by((c) => c.m.revenueGrowth);
     const quality = by((c) => c.m.spread);
     const cheap = by((c) => c.m.peg, false);
@@ -146,46 +207,26 @@ export function VergleichView() {
       <Suspense fallback={null}>
         <ParamSync />
       </Suspense>
-      <PageHeader title="Vergleich" sub="Bis zu vier Aktien nebeneinander. Die bessere Kennzahl pro Zeile ist markiert, eingeordnet wird in Worten." />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         {cs.map((c, i) => (
-          <span key={c.ticker} className="flex items-center gap-2 rounded-full bg-card py-1 pl-1 pr-2 shadow-[var(--shadow)]">
-            <TickerMark ticker={c.ticker} size={28} />
-            <span className="text-[15px] font-semibold">{c.name}</span>
+          <span key={c.ticker} className="flex h-9 items-center gap-2 rounded-full border border-line bg-card pl-3 pr-1.5 shadow-[var(--shadow)]">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES_COLORS[i] }} />
-            {cs.length > 1 && (
-              <button onClick={() => setCompare(compare.filter((x) => x !== c.ticker))} aria-label={`${c.ticker} entfernen`} className="rounded-full p-1 text-ink3 hover:bg-card2 hover:text-ink">
-                <X size={14} />
+            <span className="ticker text-[12.5px]">{c.ticker}</span>
+            <span className="text-[13.5px] font-medium">{c.name}</span>
+            {cs.length > 1 ? (
+              <button onClick={() => setCompare(compare.filter((x) => x !== c.ticker))} aria-label={`${c.ticker} aus dem Vergleich entfernen`} className="flex h-6 w-6 items-center justify-center rounded-full text-ink2 hover:bg-card2 hover:text-ink">
+                <X size={13} strokeWidth={2.2} />
               </button>
+            ) : (
+              <span className="w-1.5" />
             )}
           </span>
         ))}
-        {compare.length < max && (
-          <div className="relative">
-            <button onClick={() => setAdding((v) => !v)} className="flex items-center gap-1.5 rounded-full border border-dashed border-ink3 px-3.5 py-2 text-[14px] font-medium text-ink2 hover:border-blue hover:text-blue">
-              <Plus size={16} /> Aktie hinzufügen
-            </button>
-            {adding && (
-              <div className="absolute left-0 top-full z-20 mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl bg-card p-1.5 shadow-2xl">
-                {getCompanies().filter((c) => !compare.includes(c.ticker)).map((c) => (
-                  <button key={c.ticker} onClick={() => add(c.ticker)} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left hover:bg-card2">
-                    <TickerMark ticker={c.ticker} size={28} />
-                    <span className="text-[14px] font-medium">{c.name}</span>
-                    <span className="ml-auto text-[12px] text-ink2">{c.ticker}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {compare.length < max && <AddMenu exclude={compare} onAdd={add} />}
       </div>
-      {plan === "free" && compare.length >= max && (
-        <div className="mb-5 max-w-xl"><UpgradeHint text="Im Free-Plan vergleichst du zwei Aktien. Mit Plus bis zu vier." compact /></div>
-      )}
-
       {peers.length > 0 && compare.length < max && (
-        <p className="-mt-2 mb-6 text-[14px] text-ink2">
+        <p className="mb-6 text-[13px] text-ink2">
           Passend zu {cs[0].name}:{" "}
           {peers.map((p, i) => (
             <span key={p.ticker}>
@@ -195,55 +236,55 @@ export function VergleichView() {
           ))}
         </p>
       )}
+      {plan === "free" && compare.length >= max && (
+        <div className="mb-6 max-w-xl">
+          <UpgradeHint text="Im Free-Plan vergleichst du zwei Aktien. Mit Plus bis zu vier." compact />
+        </div>
+      )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <SectionTitle title="Kursentwicklung" action={<Segmented size="sm" options={RANGES} value={range} onChange={setRange} label="Zeitraum" />} />
-          {chart && (
-            <LineChart labels={chart.labels} series={chart.series} height={240} baseline={100} format={(v) => fmtNum(v, 0)} labelFormat={(l) => fmtDate(l)} area={false} />
-          )}
-          <p className="mt-2 text-[12px] text-ink3">Indexiert: Startwert = 100. So sind unterschiedlich teure Aktien vergleichbar.</p>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2" title="Kursentwicklung" sub="Indexiert: Startwert = 100, so sind unterschiedlich teure Aktien vergleichbar." action={<Segmented size="sm" options={RANGES} value={range} onChange={setRange} label="Zeitraum" />}>
+          {chart && <LineChart labels={chart.labels} series={chart.series} height={240} baseline={100} format={(v) => fmtNum(v, 0)} labelFormat={(l) => fmtDate(l)} area={false} />}
         </Card>
 
-        <Card className="flex flex-col">
-          <SectionTitle title="Auf einen Blick" action={<Trophy size={18} className="text-ink3" />} />
-          {summary && <p className="text-[15px] leading-relaxed">{summary}</p>}
-          <ul className="mt-4 space-y-2.5">
+        <Card title="Auf einen Blick">
+          {summary && <p className="text-[14.5px] leading-relaxed">{summary}</p>}
+          <ul className="mt-3 divide-y divide-line border-t border-line">
             {cs.map((c, i) => (
-              <li key={c.ticker} className="flex items-center gap-2 text-[14px]">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES_COLORS[i] }} />
-                <span className="flex-1 font-medium">{c.name}</span>
-                <span className="num text-ink2">{wins[c.ticker]} Bestwerte</span>
-              </li>
+              <SummaryRow key={c.ticker} c={c} color={SERIES_COLORS[i]} wins={wins[c.ticker]} />
             ))}
           </ul>
-          <p className="mt-auto pt-4 text-[12px] text-ink3">Bestwerte zählen nur, wo „mehr“ oder „weniger“ eindeutig besser ist. Keine Empfehlung.</p>
+          <p className="mt-3 text-[12px] leading-snug text-ink2">Bestwerte zählen nur, wo „mehr“ oder „weniger“ eindeutig besser ist. Das Band zeigt Kurs, fairen Wert und Szenario-Spanne. Keine Empfehlung.</p>
         </Card>
 
-        <Card className="lg:col-span-3">
-          <SectionTitle title="Die fünf Fragen" />
-          <div className="-mx-2 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-[14px]">
+        <Card className="lg:col-span-3" flush title="Die fünf Fragen" sub="Automatische Einordnung nach festen Regeln aus den Kennzahlen der letzten 12 Monate.">
+          <div className="thin-scrollbar overflow-x-auto">
+            <table className="data-table min-w-[620px]">
               <thead>
-                <tr className="text-left text-[12px] text-ink2">
-                  <th className="px-2 pb-2 font-medium">Frage</th>
+                <tr>
+                  <th>Frage</th>
                   {cs.map((c, i) => (
-                    <th key={c.ticker} className="px-2 pb-2 font-semibold" style={{ color: SERIES_COLORS[i] }}>{c.ticker}</th>
+                    <th key={c.ticker}>
+                      <span className="inline-flex items-center gap-1.5 text-ink">
+                        <span className="h-2 w-2 rounded-full" style={{ background: SERIES_COLORS[i] }} />
+                        <span className="ticker">{c.ticker}</span>
+                      </span>
+                    </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {fiveAnswers(cs[0] ?? getCompanies()[0]).map((a, qi) => (
                   <tr key={a.id}>
-                    <td className="px-2 py-2.5 font-medium">{a.question}</td>
+                    <td className="font-medium">{a.question}</td>
                     {cs.map((c) => {
                       const ans = fiveAnswers(c)[qi];
                       return (
-                        <td key={c.ticker} className="px-2 py-2.5">
+                        <td key={c.ticker}>
                           <span className="flex items-center gap-2">
                             <StatusDot status={ans.status} />
                             <span>{STATUS_LABEL[ans.status]}</span>
-                            <span className="num text-[12px] text-ink2">{ans.value}</span>
+                            <span className="num text-[12.5px] text-ink2">{ans.value}</span>
                           </span>
                         </td>
                       );
@@ -255,54 +296,58 @@ export function VergleichView() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-3">
-          <SectionTitle title="Alle Kennzahlen" />
-          <div className="-mx-2 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-[14px]">
+        <Card className="lg:col-span-3" flush title="Alle Kennzahlen" sub="Der bessere Wert pro Zeile ist hervorgehoben. Letzte 12 Monate, Demo-Daten." action={<TextLink href="/lernen">Kennzahlen erklärt</TextLink>}>
+          <div className="thin-scrollbar overflow-x-auto">
+            <table className="data-table min-w-[620px]">
               <thead>
                 <tr>
-                  <th className="px-2 pb-1 text-left text-[12px] font-medium text-ink2">Kennzahl</th>
+                  <th>Kennzahl</th>
                   {cs.map((c, i) => (
-                    <th key={c.ticker} className="px-2 pb-1 text-right text-[13px] font-semibold" style={{ color: SERIES_COLORS[i] }}>{c.ticker}</th>
+                    <th key={c.ticker} className="w-[180px] text-right">
+                      <span className="inline-flex items-center gap-1.5 text-ink">
+                        <span className="h-2 w-2 rounded-full" style={{ background: SERIES_COLORS[i] }} />
+                        <span className="ticker">{c.ticker}</span>
+                      </span>
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {GROUPS.map((g, gi) => (
-                  <GroupRows key={g.name} g={g} cs={cs} first={gi === 0} />
+                {GROUPS.map((g) => (
+                  <GroupRows key={g.name} g={g} cs={cs} />
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-[12px] text-ink3">
-            Letzte 12 Monate, Demo-Daten. <Link href="/lernen" className="text-blue">Was bedeuten die Kennzahlen?</Link>
-          </p>
         </Card>
       </div>
+      <p className="mt-4 text-[12.5px] text-ink2">
+        Tipp: Auf jeder Aktienseite gibt es „Vergleichen“. <Link href="/maerkte/screener" className="text-blue hover:underline">Im Screener</Link> findest du weitere Kandidaten.
+      </p>
     </>
   );
 }
 
-function GroupRows({ g, cs, first }: { g: (typeof GROUPS)[number]; cs: Company[]; first: boolean }) {
+function GroupRows({ g, cs }: { g: (typeof GROUPS)[number]; cs: Company[] }) {
   return (
     <>
       <tr>
-        <th colSpan={cs.length + 1} className={cx("px-2 pb-1.5 text-left text-[12px] font-semibold uppercase tracking-wide text-ink2", first ? "pt-3" : "pt-7")}>
+        <td colSpan={cs.length + 1} className="pb-1.5 pt-5 text-[12px] font-semibold text-ink2">
           {g.name}
-        </th>
+        </td>
       </tr>
       {g.rows.map((r) => {
         const w = winner(cs, r);
         return (
-          <tr key={r.label} className="border-t border-line">
-            <td className="px-2 py-2.5">
+          <tr key={r.label}>
+            <td>
               <span className="flex items-center gap-1.5">
                 {r.label}
                 {r.info && <InfoButton k={r.info} />}
               </span>
             </td>
             {cs.map((c, i) => (
-              <td key={c.ticker} className={cx("num px-2 py-2.5 text-right", w === c.ticker ? "font-bold" : "text-ink2")}>
+              <td key={c.ticker} className={cx("num text-right", w === c.ticker ? "font-semibold" : "text-ink2")}>
                 <span className="inline-flex items-center gap-1.5">
                   {w === c.ticker && <span className="h-1.5 w-1.5 rounded-full" style={{ background: SERIES_COLORS[i] }} />}
                   {r.fmt(r.get(c))}

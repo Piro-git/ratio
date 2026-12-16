@@ -35,24 +35,55 @@ export function AskRatio() {
     ? [`Wie steht ${company.name} da?`, `Was ist das KGV von ${company.name}?`, `Was gibt es Neues bei ${company.name}?`]
     : ASK_SUGGESTIONS;
 
-  return (
-    <Sheet open={open} onClose={close} title="Frag Ratio" wide>
-      <div className="-mt-2 mb-4 flex items-center gap-2 text-[13px] text-ink2">
-        <ShieldCheck size={15} />
-        Erklärt und ordnet ein, gibt keine Kauf- oder Verkaufsempfehlungen.
-        {company && <span className="ml-auto rounded-full bg-card2 px-2 py-0.5 font-medium text-ink">Kontext: {company.ticker}</span>}
-      </div>
+  const footer = (
+    <>
+      {limited ? (
+        <UpgradeHint text={`Im Free-Plan sind ${FREE_LIMITS.askPerDay} Fragen pro Tag enthalten.`} compact />
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (q.trim()) send(q);
+          }}
+          className="flex items-center gap-2 rounded-full border border-line-strong bg-card py-1 pl-4 pr-1 focus-within:border-blue"
+        >
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={company ? `Frage zu ${company.name}` : "Frage stellen"}
+            aria-label="Frage"
+            className="h-9 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink2"
+          />
+          <button type="submit" disabled={!q.trim()} aria-label="Senden" className="flex h-8 w-8 items-center justify-center rounded-full bg-blue text-white transition-opacity disabled:opacity-30">
+            <ArrowUp size={17} strokeWidth={2.4} />
+          </button>
+        </form>
+      )}
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[12px] text-ink2">
+        <ShieldCheck size={13} />
+        Erklärt und ordnet ein, keine Kauf- oder Verkaufsempfehlungen.
+        {plan === "free" && !limited && ` Noch ${FREE_LIMITS.askPerDay - askCount} von ${FREE_LIMITS.askPerDay} Fragen heute.`}
+      </p>
+    </>
+  );
 
-      <div className="space-y-4">
+  return (
+    <Sheet open={open} onClose={close} title="Frag Ratio" wide footer={footer}>
+      {company && (
+        <p className="-mt-1 mb-4 text-[13px] text-ink2">
+          Kontext: <span className="ticker text-ink">{company.ticker}</span> · {company.name}
+        </p>
+      )}
+      <div className="space-y-5">
         {msgs.length === 0 && (
-          <div className="rounded-2xl bg-card2 p-4">
-            <div className="flex items-center gap-2 text-[15px] font-semibold">
-              <Sparkles size={17} className="text-[#5e5ce6]" />
+          <div className="py-2">
+            <p className="flex items-center gap-2 text-[15px] font-semibold">
+              <Sparkles size={16} className="text-ink2" />
               Was möchtest du verstehen?
-            </div>
+            </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {suggestions.map((s) => (
-                <button key={s} onClick={() => send(s)} className="rounded-full bg-card px-3 py-1.5 text-[14px] shadow-[var(--shadow)] hover:bg-card3">
+                <button key={s} onClick={() => send(s)} className="rounded-full border border-line-strong bg-card px-3 py-1.5 text-[13.5px] transition-colors hover:bg-card2">
                   {s}
                 </button>
               ))}
@@ -62,10 +93,10 @@ export function AskRatio() {
         {msgs.map((m, i) =>
           m.role === "user" ? (
             <div key={i} className="flex justify-end">
-              <p className="max-w-[80%] rounded-[18px] rounded-br-md bg-blue px-4 py-2.5 text-[15px] text-white">{m.text}</p>
+              <p className="max-w-[80%] rounded-[20px] rounded-br-[6px] bg-blue px-4 py-2 text-[15px] text-white">{m.text}</p>
             </div>
           ) : (
-            <div key={i} className={cx("rounded-[18px] rounded-bl-md bg-card2 px-4 py-3", m.answer?.refused && "border border-orange/30")}>
+            <div key={i} className={cx("max-w-[92%]", m.answer?.refused && "rounded-[16px] border border-orange/40 px-4 py-3")}>
               <div className="space-y-2 text-[15px] leading-relaxed">
                 {m.answer!.text.map((t, k) => (
                   <p key={k}>{t}</p>
@@ -74,49 +105,17 @@ export function AskRatio() {
               {!!m.answer!.links?.length && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {m.answer!.links.map((l) => (
-                    <Link key={l.href} href={l.href} onClick={close} className="rounded-full bg-card px-3 py-1 text-[13px] font-medium text-blue">
-                      {l.label} →
+                    <Link key={l.href} href={l.href} onClick={close} className="rounded-full bg-card2 px-3 py-1 text-[13px] font-medium text-blue transition-colors hover:bg-card3">
+                      {l.label}
                     </Link>
                   ))}
                 </div>
               )}
-              {!!m.answer!.sources.length && (
-                <p className="mt-3 text-[12px] text-ink3">Quellen: {m.answer!.sources.join(" · ")}</p>
-              )}
+              {!!m.answer!.sources.length && <p className="mt-2.5 text-[12px] text-ink2">Quellen: {m.answer!.sources.join(" · ")}</p>}
             </div>
           ),
         )}
         <div ref={endRef} />
-      </div>
-
-      <div className="sticky bottom-0 -mx-6 -mb-6 mt-5 border-t border-line bg-card px-6 py-4">
-        {limited ? (
-          <UpgradeHint text={`Im Free-Plan sind ${FREE_LIMITS.askPerDay} Fragen pro Tag enthalten.`} compact />
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(q);
-            }}
-            className="flex items-center gap-2 rounded-full bg-card2 py-1.5 pl-4 pr-1.5"
-          >
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Frage stellen …"
-              aria-label="Frage"
-              className="flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink3"
-            />
-            <button type="submit" disabled={!q.trim()} aria-label="Senden" className="flex h-8 w-8 items-center justify-center rounded-full bg-blue text-white disabled:opacity-30">
-              <ArrowUp size={18} />
-            </button>
-          </form>
-        )}
-        {plan === "free" && !limited && (
-          <p className="mt-2 text-center text-[12px] text-ink3">
-            Noch {FREE_LIMITS.askPerDay - askCount} von {FREE_LIMITS.askPerDay} Fragen heute (Free)
-          </p>
-        )}
       </div>
     </Sheet>
   );

@@ -9,7 +9,7 @@ import { RATING_LABELS, ratingScore, suggestedRatings, suggestedThesis, type Kpi
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/ui";
 import { EventList } from "../../news-list";
-import { Button, Card, cx, PlusBadge, SectionTitle, Segmented, Slider, UpgradeHint } from "../../ui";
+import { Button, Card, cx, PlusBadge, Segmented, Slider, UpgradeHint } from "../../ui";
 
 export function TheseView({ ticker }: { ticker: string }) {
   const c = getCompany(ticker)!;
@@ -33,24 +33,24 @@ export function TheseView({ ticker }: { ticker: string }) {
   const missed = thesis.kpis.filter((k) => k.status === "verfehlt").length;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
+    <div className="grid gap-4 lg:grid-cols-3">
       {plan === "free" && (
         <div className="lg:col-span-3">
           <UpgradeHint text="Thesen, Ratings und Earnings-Checklisten sind Teil von Plus. Im Prototyp kannst du alles ausprobieren." />
         </div>
       )}
 
-      <Card className="lg:col-span-2">
-        <SectionTitle
-          title="Meine Investment-These"
-          action={thesis.updated ? <span className="text-[12px] text-ink2">Zuletzt geändert {fmtDate(thesis.updated)}</span> : null}
-        />
+      <Card
+        className="lg:col-span-2"
+        title="Meine Investment-These"
+        sub={thesis.updated ? `Zuletzt geändert am ${fmtDate(thesis.updated)}` : "Warum du die Aktie besitzt oder beobachtest"}
+      >
         {draft == null ? (
           <>
             {thesis.text ? (
-              <p className="whitespace-pre-line text-[17px] leading-relaxed">{thesis.text}</p>
+              <p className="whitespace-pre-line text-[16px] leading-relaxed tracking-[-0.01em]">{thesis.text}</p>
             ) : (
-              <p className="text-[15px] text-ink2">
+              <p className="text-[14px] leading-relaxed text-ink2">
                 Warum besitzt oder beobachtest du {c.name}? Schreib in zwei, drei Sätzen auf, was passieren muss, damit sich die Aktie für dich lohnt. Vor jeden Quartalszahlen prüfst du sie hier.
               </p>
             )}
@@ -74,7 +74,7 @@ export function TheseView({ ticker }: { ticker: string }) {
               autoFocus
               aria-label="Investment-These"
               placeholder={`Ich glaube an ${c.name}, weil …`}
-              className="w-full resize-y rounded-2xl bg-card2 p-4 text-[16px] leading-relaxed outline-none focus:ring-2 focus:ring-blue/40"
+              className="w-full resize-y rounded-[14px] border border-line-strong bg-card p-4 text-[15px] leading-relaxed outline-none transition-colors focus:border-blue"
             />
             <div className="mt-3 flex gap-2">
               <Button type="submit" size="sm">Speichern</Button>
@@ -84,33 +84,29 @@ export function TheseView({ ticker }: { ticker: string }) {
         )}
       </Card>
 
-      <Card className="flex flex-col items-center text-center">
-        <SectionTitle title="Investment-Rating" />
+      <Card title="Investment-Rating" sub="Durchschnitt deiner acht Einschätzungen" bodyClassName="flex flex-col items-center">
         <Radar ratings={ratings} />
-        <p className="num mt-1 text-[40px] font-bold leading-none">
+        <p className="num mt-1 text-[40px] font-semibold leading-none tracking-[-0.03em]">
           {fmtNum(Math.round(score * 2) / 2, score % 1 ? 1 : 0)}
-          <span className="text-[20px] text-ink3">/10</span>
+          <span className="text-[17px] font-medium tracking-normal text-ink2"> / 10</span>
         </p>
-        <p className="mt-1 text-[13px] text-ink2">Durchschnitt deiner acht Einschätzungen</p>
       </Card>
 
-      <Card className="lg:col-span-2">
-        <SectionTitle
-          title="Earnings-Checkliste"
-          action={
-            <span className="flex items-center gap-1.5 rounded-full bg-blue/10 px-3 py-1 text-[13px] font-semibold text-blue">
-              <CalendarClock size={14} /> Zahlen {inDays(d)}
-            </span>
-          }
-        />
-        <p className="-mt-1 mb-4 text-[14px] text-ink2">
-          Woran misst du die nächsten Zahlen am {fmtDate(c.nextEarnings)}? Nach der Veröffentlichung hakst du ab.
-          {thesis.kpis.length > 0 && ` ${done} erfüllt, ${missed} verfehlt, ${thesis.kpis.length - done - missed} offen.`}
-        </p>
-        <ul className="space-y-2">
+      <Card
+        className="lg:col-span-2"
+        title="Earnings-Checkliste"
+        sub={`Woran misst du die Zahlen am ${fmtDate(c.nextEarnings)}? Nach der Veröffentlichung hakst du ab.${thesis.kpis.length > 0 ? ` ${done} erfüllt, ${missed} verfehlt, ${thesis.kpis.length - done - missed} offen.` : ""}`}
+        action={
+          <span className="flex items-center gap-1.5 rounded-full bg-card2 px-2.5 py-1 text-[12.5px] font-medium">
+            <CalendarClock size={13} className="text-blue" /> Zahlen {inDays(d)}
+          </span>
+        }
+      >
+        <ul className="space-y-2 pt-1">
           {thesis.kpis.map((k) => (
-            <li key={k.id} className={cx("flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3", k.status === "erfüllt" ? "border-green/40 bg-green/5" : k.status === "verfehlt" ? "border-red/40 bg-red/5" : "border-line")}>
-              <span className="min-w-0 flex-1 text-[15px] font-medium">{k.label}</span>
+            <li key={k.id} className="flex flex-wrap items-center gap-3 rounded-[14px] border border-line px-4 py-2.5">
+              <span className={cx("h-2 w-2 shrink-0 rounded-full", k.status === "erfüllt" ? "bg-green-fill" : k.status === "verfehlt" ? "bg-red-fill" : "bg-card3")} aria-hidden />
+              <span className="min-w-0 flex-1 text-[14px] font-medium">{k.label}</span>
               <Segmented
                 size="sm"
                 options={[{ value: "offen", label: "Offen" }, { value: "erfüllt", label: "Erfüllt" }, { value: "verfehlt", label: "Verfehlt" }]}
@@ -118,7 +114,7 @@ export function TheseView({ ticker }: { ticker: string }) {
                 onChange={(v) => setKpi({ ...k, status: v })}
                 label={`Status ${k.label}`}
               />
-              <button onClick={() => saveThesis({ kpis: thesis.kpis.filter((x) => x.id !== k.id) })} aria-label="KPI entfernen" className="rounded-full p-1.5 text-ink3 hover:bg-card2 hover:text-red">
+              <button onClick={() => saveThesis({ kpis: thesis.kpis.filter((x) => x.id !== k.id) })} aria-label="KPI entfernen" className="grid h-8 w-8 place-items-center rounded-full text-ink2 transition-colors hover:bg-card2 hover:text-red">
                 <Trash size={15} />
               </button>
             </li>
@@ -138,18 +134,17 @@ export function TheseView({ ticker }: { ticker: string }) {
             onChange={(e) => setNewKpi(e.target.value)}
             placeholder="z. B. Operative Marge über 30 %"
             aria-label="Neuer KPI"
-            className="h-10 flex-1 rounded-full bg-card2 px-4 text-[15px] outline-none focus:ring-2 focus:ring-blue/40"
+            className="h-10 min-w-0 flex-1 rounded-full border border-line-strong bg-card px-4 text-[14px] outline-none transition-colors focus:border-blue"
           />
-          <Button type="submit" size="sm" disabled={!newKpi.trim()}><Plus size={15} />KPI</Button>
+          <Button type="submit" disabled={!newKpi.trim()}><Plus size={15} /> KPI</Button>
         </form>
       </Card>
 
-      <Card>
-        <SectionTitle
-          title="Deine Einschätzung"
-          action={savedRatings ? <Button variant="ghost" size="sm" onClick={() => setRatings(c.ticker, suggestedRatings(c))}><RotateCcw size={14} />Start</Button> : plan === "free" ? <PlusBadge /> : null}
-        />
-        <div>
+      <Card
+        title="Deine Einschätzung"
+        action={savedRatings ? <Button variant="secondary" size="sm" onClick={() => setRatings(c.ticker, suggestedRatings(c))}><RotateCcw size={13} /> Zurücksetzen</Button> : plan === "free" ? <PlusBadge /> : null}
+      >
+        <div className="space-y-2.5">
           {(Object.keys(RATING_LABELS) as RatingKey[]).map((k) => (
             <Slider
               key={k}
@@ -164,12 +159,11 @@ export function TheseView({ ticker }: { ticker: string }) {
             />
           ))}
         </div>
-        <p className="mt-2 text-[12px] text-ink3">{c.ticker === "GOOGL" && !savedRatings ? "Startwerte aus deiner eigenen Analyse." : "Startwerte aus den Kennzahlen abgeleitet. Passe sie an deine Sicht an."}</p>
+        <p className="mt-3 text-[12px] text-ink2">{c.ticker === "GOOGL" && !savedRatings ? "Startwerte aus deiner eigenen Analyse." : "Startwerte aus den Kennzahlen abgeleitet. Passe sie an deine Sicht an."}</p>
       </Card>
 
-      <Card className="lg:col-span-3">
-        <SectionTitle title="Katalysatoren" />
-        {catalysts.length ? <EventList events={catalysts} /> : <p className="text-[15px] text-ink2">Keine bekannten Katalysatoren im Demo-Kalender.</p>}
+      <Card className="lg:col-span-3" title="Katalysatoren">
+        {catalysts.length ? <EventList events={catalysts} /> : <p className="text-[14px] text-ink2">Keine bekannten Katalysatoren im Demo-Kalender.</p>}
       </Card>
     </div>
   );
@@ -193,7 +187,7 @@ function Radar({ ratings, size = 230 }: { ratings: Ratings; size?: number }) {
         const [x, y] = pt(i, 10);
         return <line key={i} x1={cx0} y1={cx0} x2={x} y2={y} stroke="var(--line)" />;
       })}
-      <polygon points={poly} fill="var(--blue)" fillOpacity={0.18} stroke="var(--blue)" strokeWidth={2} strokeLinejoin="round" />
+      <polygon points={poly} fill="var(--blue)" fillOpacity={0.12} stroke="var(--blue)" strokeWidth={1.75} strokeLinejoin="round" />
       {keys.map((k, i) => {
         const [x, y] = pt(i, 12.4);
         return (
